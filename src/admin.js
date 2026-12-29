@@ -4,6 +4,7 @@
 import * as U from './util.js';
 import * as A from './auth.js';
 import { audit, bad, PASS_MARK, USERNAME_RE, normalizeUsername } from './helpers.js';
+import { generateSecret, otpauthUri, verifyTotp } from './totp.js';
 
 export async function handleAdmin(ctx) {
   const { method, path, env } = ctx;
@@ -27,6 +28,85 @@ export async function handleAdmin(ctx) {
     );
     const log = await env.db.all('SELECT * FROM audit_log ORDER BY id DESC LIMIT 10');
     return U.json({ counts, recent, audit: log });
+  }
+
+  // ---- security: second factor and sessions
+  if (path === '/api/admin/security' && method === 'GET') {
+    const me = await env.db.get('SELECT totp_enabled, totp_secret FROM users WHERE id = ?', [ctx.session.user.id]);
+    const remaining = await env.db.get('SELECT CAST(COUNT(*) AS INTEGER) n FROM recovery_codes WHERE user_id = ? AND used_at IS NULL', [ctx.session.user.id]);
+    return U.json({ totp_enabled: !!(me && me.totp_enabled), totp_pending: !!(me && me.totp_secret && !me.totp_enabled), recovery_remaining: remaining ? remaining.n : 0 });
+  }
+
+  if (path === '/api/admin/security/totp/start' && method === 'POST') {
+    const secret = generateSecret();
+    await env.db.run('UPDATE users SET totp_secret = ?, totp_enabled = 0 WHERE id = ?', [secret, ctx.session.user.id]);
+    await audit(ctx, 'totp_enrollment_started', 'user', ctx.session.user.id, {});
+    return U.json({ secret, uri: otpauthUri(secret, ctx.session.user.username, 'Tarikhy') });
+  }
+
+  if (path === '/api/admin/security/totp/confirm' && method === 'POST') {
+    const body = await U.readJson(ctx.req);
+    const me = await env.db.get('SELECT totp_secret FROM users WHERE id = ?', [ctx.session.user.id]);
+    if (!me || !me.totp_secret) return U.fail(409, 'no_secret', 'ابدأ التسجيل الأول');
+    if (!(await verifyTotp(me.totp_secret, U.str(body.code, 10)))) throw bad('الكود غلط، جرب الكود اللي في التطبيق دلوقتي', 400);
+    await env.db.run('UPDATE users SET totp_enabled = 1 WHERE id = ?', [ctx.session.user.id]);
+    await env.db.run('DELETE FROM recovery_codes WHERE user_id = ?', [ctx.session.user.id]);
+    const codes = [];
+    for (let i = 0; i < 10; i++) {
+      const code = U.randomToken(9).replace(/[^A-Za-z0-9]/g, '').slice(0, 10).toUpperCase();
+      await env.db.run('INSERT INTO recovery_codes (code_hash, user_id, created_at) VALUES (?,?,?)',
+        [await U.sha256Hex(`recovery:${ctx.session.user.id}:${code}`), ctx.session.user.id, U.nowISO()]);
+      codes.push(code);
+    }
+    await audit(ctx, 'totp_enabled', 'user', ctx.session.user.id, {});
+    return U.json({ ok: true, recovery_codes: codes, note: 'الكودات دي بتظهر مرة واحدة بس' });
+  }
+
+  if (path === '/api/admin/security/totp/disable' && method === 'POST') {
+    const body = await U.readJson(ctx.req);
+    const me = await env.db.get('SELECT totp_secret, totp_enabled FROM users WHERE id = ?', [ctx.session.user.id]);
+    if (!me || !me.totp_enabled) return U.json({ ok: true, already: true });
+    if (!(await verifyTotp(me.totp_secret, U.str(body.code, 10)))) throw bad('الكود غلط', 400);
+    await env.db.run('UPDATE users SET totp_enabled = 0, totp_secret = NULL WHERE id = ?', [ctx.session.user.id]);
+    await env.db.run('DELETE FROM recovery_codes WHERE user_id = ?', [ctx.session.user.id]);
+    await audit(ctx, 'totp_disabled', 'user', ctx.session.user.id, {});
+    return U.json({ ok: true });
+  }
+
+  if (path === '/api/admin/sessions' && method === 'GET') {
+    const rows = await env.db.all(
+      `SELECT s.token_hash, s.created_at, s.last_seen_at, s.expires_at, s.ip, s.user_agent, s.revoked_at, u.name, u.username, u.role
+         FROM sessions s JOIN users u ON u.id = s.user_id
+        WHERE s.revoked_at IS NULL AND s.expires_at > ?
+        ORDER BY s.last_seen_at DESC LIMIT 100`,
+      [U.nowISO()],
+    );
+    return U.json({
+      sessions: rows.map((r) => ({
+        token_hash: r.token_hash,
+        user: r.name,
+        username: r.username,
+        role: r.role,
+        ip: r.ip,
+        user_agent: r.user_agent,
+        created_at: r.created_at,
+        last_seen_at: r.last_seen_at,
+        expires_at: r.expires_at,
+        current: r.token_hash === ctx.session.tokenHash,
+      })),
+    });
+  }
+
+  if (path === '/api/admin/sessions/revoke' && method === 'POST') {
+    const body = await U.readJson(ctx.req);
+    const hash = U.str(body.token_hash, 80);
+    const target = await env.db.get('SELECT token_hash, user_id FROM sessions WHERE token_hash = ?', [hash]);
+    if (!target) return U.fail(404, 'not_found', 'الجلسة غير موجودة');
+    await env.db.run('UPDATE sessions SET revoked_at = ? WHERE token_hash = ?', [U.nowISO(), hash]);
+    const self = hash === ctx.session.tokenHash;
+    if (self) await A.revokeAllForUser(env, ctx.session.user.id);
+    await audit(ctx, 'session_revoked', 'session', hash.slice(0, 12), { self, user_id: target.user_id });
+    return U.json({ ok: true, self });
   }
 
   // ---- students
