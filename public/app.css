@@ -837,3 +837,20 @@ input[type="file"] {
 }
 
 .topbar .av-btn .av-ini { font-size: 13px; background: none; color: var(--accent-strong); }
+
+/* اختيار الاتجاه */
+.dir-row { display: grid; gap: 8px; margin-top: 10px; }
+
+.dir-opt {
+    padding: 11px 14px;
+    border: 1px solid var(--line-2);
+    border-radius: 12px;
+    background: var(--surface-2);
+    color: var(--text-2);
+    font: inherit;
+    font-size: 13.5px;
+    text-align: right;
+    cursor: pointer;
+}
+
+.dir-opt.is-on { border-color: var(--accent-line); background: var(--accent-soft); color: var(--accent-strong); font-weight: 700; }
