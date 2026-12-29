@@ -5,22 +5,79 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>منصة تاريخي</title>
 <meta name="description" content="منصة تاريخي — امتحانات ومحاضرات وكتب التاريخ">
-<meta name="theme-color" content="#0f2f28">
+<meta name="theme-color" content="#0b0806">
 <link rel="icon" href="/assets/icon-32.png" sizes="32x32">
 <link rel="apple-touch-icon" href="/assets/icon-180.png">
 <link rel="stylesheet" href="/assets/fonts/fonts.css">
-<link rel="stylesheet" href="/styles.css?v=4">
+<link rel="stylesheet" href="/theme.css?v=6">
+<link rel="stylesheet" href="/views.css?v=6">
+<link rel="stylesheet" href="/app.css?v=6">
 </head>
 <body>
-<div id="app" class="app-loading">
-  <div class="boot">
-    <img src="/assets/icon-180.png" alt="" width="64" height="64">
-    <p>بنفتح المنصة…</p>
+<div class="shell">
+  <aside class="side" id="side" aria-label="القائمة">
+    <div class="brand"><svg class="brand-ic" viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M50 30 C42 23 28 21 18 27 L18 66 C28 60 42 62 50 68"/><path d="M50 30 C58 23 72 21 82 27 L82 66 C72 60 58 62 50 68"/><path d="M50 30 V68"/></svg><span>منصة تاريخي</span></div>
+    <nav class="nav" id="nav">
+      <a class="navlink" href="#/"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10.5 12 4l8 6.5V19a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 19z"/></svg>المواد</a>
+      <a class="navlink" href="#/library"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5.5h6.5A2.5 2.5 0 0 1 13 8v11a2 2 0 0 0-2-2H4z"/><path d="M20 5.5h-6.5A2.5 2.5 0 0 0 11 8v11a2 2 0 0 1 2-2h7z"/></svg>المكتبة</a>
+      <a class="navlink" href="#/results"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 19V9"/><path d="M12 19V5"/><path d="M19 19v-6"/></svg>نتايجي</a>
+      <a class="navlink" href="#/account"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="3.6"/><path d="M4.6 20c.8-3.6 3.9-5.6 7.4-5.6s6.6 2 7.4 5.6"/></svg>حسابي</a>
+      <a class="navlink" id="admin-link" href="#/admin" hidden><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.5 19 6v5.6c0 4.2-2.8 7.4-7 8.9-4.2-1.5-7-4.7-7-8.9V6z"/></svg>الإدارة</a>
+    </nav>
+    <div class="side-foot">
+      <span class="nm" id="side-nm">—<small>طالب</small></span>
+    </div>
+    <button type="button" class="logout" id="side-out">
+      <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 4h3.5A1.5 1.5 0 0 1 20 5.5v13a1.5 1.5 0 0 1-1.5 1.5H15"/><path d="M10 8 6 12l4 4"/><path d="M6 12h9"/></svg>
+      <span>تسجيل خروج</span>
+    </button>
+  </aside>
+
+  <div class="main">
+    <div class="topbar">
+      <div class="brand"><svg class="brand-ic" viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M50 30 C42 23 28 21 18 27 L18 66 C28 60 42 62 50 68"/><path d="M50 30 C58 23 72 21 82 27 L82 66 C72 60 58 62 50 68"/><path d="M50 30 V68"/></svg><span>منصة تاريخي</span></div>
+      <button type="button" class="menu" id="menu" aria-label="القائمة" aria-expanded="false" aria-controls="drawer">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16"/><path d="M4 12h16"/><path d="M4 17h16"/></svg>
+      </button>
+    </div>
+
+    <div class="page">
+      <main class="frame">
+        <div class="card" id="app" aria-live="polite">
+          <div class="boot">
+            <span class="boot-mark" aria-hidden="true"><svg viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"><path d="M50 30 C42 23 28 21 18 27 L18 66 C28 60 42 62 50 68"/><path d="M50 30 C58 23 72 21 82 27 L82 66 C72 60 58 62 50 68"/><path d="M50 30 V68"/></svg></span>
+            <p>بنفتح المنصة…</p>
+          </div>
+        </div>
+      </main>
+
+      <footer class="page-footer">
+        <span class="credit-line" dir="ltr">Developed by <bdi>Adel Ali</bdi> © 2027</span>
+      </footer>
+    </div>
   </div>
 </div>
+
+<div class="scrim" id="scrim" hidden></div>
+
+<aside class="drawer" id="drawer" aria-label="القائمة" aria-hidden="true">
+  <div class="brand"><svg class="brand-ic" viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M50 30 C42 23 28 21 18 27 L18 66 C28 60 42 62 50 68"/><path d="M50 30 C58 23 72 21 82 27 L82 66 C72 60 58 62 50 68"/><path d="M50 30 V68"/></svg><span>منصة تاريخي</span></div>
+  <nav class="nav" id="dnav">
+    <a class="navlink" href="#/">المواد</a>
+    <a class="navlink" href="#/library">المكتبة</a>
+    <a class="navlink" href="#/results">نتايجي</a>
+    <a class="navlink" href="#/account">حسابي</a>
+  </nav>
+  <div class="who"><span class="nm" id="drawer-nm">—<small>طالب</small></span></div>
+  <button type="button" class="logout" data-out>
+    <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 4h3.5A1.5 1.5 0 0 1 20 5.5v13a1.5 1.5 0 0 1-1.5 1.5H15"/><path d="M10 8 6 12l4 4"/><path d="M6 12h9"/></svg>
+    <span>تسجيل خروج</span>
+  </button>
+</aside>
+
 <div id="toast" class="toast" hidden></div>
 <noscript><p style="padding:24px;text-align:center">المنصة محتاجة جافاسكريبت شغال في المتصفح.</p></noscript>
-<script type="module" src="/admin.js?v=4"></script>
-<script type="module" src="/app.js?v=4"></script>
+<script type="module" src="/admin.js?v=6"></script>
+<script type="module" src="/app.js?v=6"></script>
 </body>
 </html>
