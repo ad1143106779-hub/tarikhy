@@ -870,13 +870,13 @@ async function accountView() {
         </div>
       </section>
 
-      <section class="set-card">
+      ${document.documentElement.dataset.dir ? '' : `<section class="set-card">
         <h3 class="set-t">المظهر</h3>
         <button type="button" class="theme-btn" id="theme-toggle-set">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 3v2"/><path d="M12 19v2"/><path d="M5 12H3"/><path d="M21 12h-2"/></svg>
           <span>${currentTheme() === 'light' ? 'الوضع الليلي' : 'الوضع النهاري'}</span>
         </button>
-      </section>
+      </section>`}
 
       ${me.user.role === 'owner' ? `<section class="set-card">
         <h3 class="set-t">الأمان</h3>
@@ -1021,7 +1021,22 @@ async function route() {
   nav('#/');
 }
 
+function playIntroB() {
+  const el = document.getElementById('intro-b');
+  if (!el) return false;
+  const reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (reduce) return false;
+  el.hidden = false;
+  requestAnimationFrame(() => el.classList.add('is-in'));
+  setTimeout(() => el.classList.add('is-out'), 1500);
+  setTimeout(() => el.remove(), 1900);
+  return true;
+}
+
 function playIntro() {
+  let variant = '';
+  try { variant = localStorage.getItem('introVariant') || new URLSearchParams(location.search).get('intro') || ''; } catch {}
+  if (variant === 'b') { playIntroB(); return; }
   const el = document.getElementById('intro');
   if (!el) return;
   let seen = false;
