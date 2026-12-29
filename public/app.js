@@ -41,6 +41,31 @@ function toast(msg, isErr = false) {
   toastTimer = setTimeout(() => { toastEl.hidden = true; }, 3800);
 }
 
+// أرقام عربية هندية زي المنصة القديمة
+const AR_DIGITS = ['٠', '١', '٢', '٣', '٤', '٥', '٦', '٧', '٨', '٩'];
+const ar = (n) => String(n == null ? 0 : n).replace(/[0-9]/g, (d) => AR_DIGITS[Number(d)]);
+
+// رسم كل مادة: نفس خطوط المنصة القديمة، مرسومة بالكود ومفيش أي طلب خارجي
+const SUBJECT_MOTIFS = {
+  arab: '<path d="M20 30a12 12 0 0 1 24 0"/><path d="M32 18v-5"/><path d="M32 9.6a2.3 2.3 0 1 1 0 4.6 2.3 2.3 0 0 1 0-4.6"/><path d="M21 30l-3 5v11h28V35l-3-5"/><path d="M23 38a2.1 2.1 0 0 0 4.2 0"/><path d="M29.9 38a2.1 2.1 0 0 0 4.2 0"/><path d="M36.8 38a2.1 2.1 0 0 0 4.2 0"/><path d="M28 46v-7a4 4 0 0 1 8 0v7"/><path d="M12 46h40"/>',
+  europe: '<path d="M12 26l20-13 20 13"/><path d="M10 26h44"/><path d="M32 19.8a2.3 2.3 0 1 1 0 4.6 2.3 2.3 0 0 1 0-4.6"/><path d="M18 27.4v2"/><path d="M26 27.4v2"/><path d="M34 27.4v2"/><path d="M42 27.4v2"/><path d="M16 30h32"/><path d="M18 30v14"/><path d="M27.5 30v14"/><path d="M36.5 30v14"/><path d="M46 30v14"/><path d="M16.2 32h3.6"/><path d="M25.7 32h3.6"/><path d="M34.7 32h3.6"/><path d="M44.2 32h3.6"/><path d="M13 44h38"/><path d="M9 48h46"/>',
+  west: '<path d="M9 48V33c0-9.5 4.5-15 11-15s11 5.5 11 15v15"/><path d="M14 30l-2.4-2"/><path d="M20 23.5l-1.4-2.6"/><path d="M26 30l2.4-2"/><path d="M31 40h25"/><path d="M37 40V22"/><path d="M51 40V22"/><path d="M34.4 22h5.2"/><path d="M48.4 22h5.2"/><path d="M37 40v8"/><path d="M51 40v8"/><path d="M37 22c2.5 7 4.5 10 7 10s4.5-3 7-10"/><path d="M40.6 26v14"/><path d="M47.4 26v14"/><path d="M7 48h51"/>',
+  active: '<path d="M13 44c6.5-3.2 12.5-3.2 19 0v10c-6.5-3.2-12.5-3.2-19 0z"/><path d="M51 44c-6.5-3.2-12.5-3.2-19 0v10c6.5-3.2 12.5-3.2 19 0z"/><path d="M32 44v10"/><path d="M18 47v4.5"/><path d="M23 46.2v4.5"/><path d="M41 46.2v4.5"/><path d="M46 47v4.5"/><path d="M24 27a8 8 0 1 1 16 0c0 2.6-1.2 4-2.4 5.4-.6.7-1 1.6-1 2.5V36h-9.2v-1.1c0-.9-.4-1.8-1-2.5C25.2 31 24 29.6 24 27z"/><path d="M28 38h8"/><path d="M29 41h6"/><path d="M17 20l-2-3"/><path d="M47 20l2-3"/><path d="M32 14v-4"/>',
+  maghreb: '<path d="M24 48c-3-2-5-5.5-5-9.5C19 31 24.8 25 32 25s13 6 13 13.5c0 4-2 7.5-5 9.5"/><path d="M32 25v-3"/><path d="M32 18.5a2.1 2.1 0 1 1 0 4.2 2.1 2.1 0 0 1 0-4.2"/><path d="M27 48v-7a5 5 0 0 1 10 0v7"/><path d="M14 48h36"/><path d="M20 33.5l3 3"/><path d="M44 33.5l-3 3"/>',
+  africa: '<path d="M14 46h36"/><path d="M18 46V30l14-8 14 8v16"/><path d="M32 22v24"/><path d="M24 46V34"/><path d="M40 46V34"/><path d="M32 12.5a3 3 0 1 1 0 6 3 3 0 0 1 0-6"/><path d="M10 50h44"/>',
+  asia: '<path d="M12 44h40"/><path d="M16 44V32c0-2.6 2-4.6 4.6-4.6h22.8c2.6 0 4.6 2 4.6 4.6v12"/><path d="M22 27.4l-3-6"/><path d="M42 27.4l3-6"/><path d="M18 21.4h28"/><path d="M32 21.4V14"/><path d="M32 14a2.2 2.2 0 1 1 0 4.4 2.2 2.2 0 0 1 0-4.4"/><path d="M26 44v-6h12v6"/><path d="M8 48h48"/>'
+};
+
+function motif(id) {
+  const paths = SUBJECT_MOTIFS[id];
+  if (!paths) return '';
+  return `<span class="row-motif" aria-hidden="true"><svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">${paths}</svg></span>`;
+}
+
+function chev(on) {
+  return `<span class="chev ${on || 'is-open'}" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5 8 12 15 19"/></svg></span>`;
+}
+
 const fmtDate = (iso) => {
   if (!iso) return '';
   try {
@@ -54,38 +79,61 @@ function loading() { app.className = ''; app.innerHTML = '<div class="loading">�
 
 // ------------------------------------------------------------------ shell
 
-function topbar(active) {
-  const links = [
-    ['#/', 'الرئيسية', 'home'],
-    ['#/results', 'نتايجي', 'results'],
-    ['#/library', 'المكتبة', 'library'],
-  ];
-  if (state.user && state.user.role === 'owner') links.push(['#/admin', 'الإدارة', 'admin']);
-  return `
-  <header class="topbar">
-    <div class="topbar-inner">
-      <a class="brand" href="#/">
-        <img src="/assets/icon-32.png" alt="">
-        <span><b>منصة تاريخي</b><small>امتحانات ومحاضرات</small></span>
-      </a>
-      <nav class="topnav">
-        ${links.map(([href, label, key]) => `<a href="${href}" class="${active === key ? 'active' : ''}">${label}</a>`).join('')}
-        <a href="#/account" class="${active === 'account' ? 'active' : ''}">${esc((state.user && state.user.name) || 'حسابي')}</a>
-        <button type="button" id="logout">خروج</button>
-      </nav>
-    </div>
-  </header>`;
+function syncShell(active) {
+  document.body.classList.toggle('is-app', !!state.user);
+  document.querySelectorAll('#nav .navlink').forEach((a) => {
+    const href = a.getAttribute('href');
+    const key = href === '#/' ? 'home' : href.replace('#/', '');
+    a.classList.toggle('is-on', key === active);
+  });
+  const nm = document.getElementById('side-nm');
+  if (nm) {
+    const name = state.user ? state.user.name : 'زائر';
+    nm.innerHTML = `${esc(name)}<small>${state.user && state.user.role === 'owner' ? 'المدرس' : 'طالب'}</small>`;
+  }
+  const dn = document.getElementById('drawer-nm');
+  if (dn) dn.innerHTML = document.getElementById('side-nm') ? document.getElementById('side-nm').innerHTML : '';
+  const adminLink = document.getElementById('admin-link');
+  if (adminLink) adminLink.hidden = !(state.user && state.user.role === 'owner');
+}
+
+function wireShell() {
+  const out = document.getElementById('side-out');
+  if (out) out.onclick = doLogout;
+  document.querySelectorAll('[data-out]').forEach((b) => { b.onclick = doLogout; });
+  const menu = document.getElementById('menu');
+  const drawer = document.getElementById('drawer');
+  const scrim = document.getElementById('scrim');
+  const close = () => {
+    if (drawer) { drawer.classList.remove('is-open'); drawer.setAttribute('aria-hidden', 'true'); }
+    if (scrim) scrim.hidden = true;
+    if (menu) menu.setAttribute('aria-expanded', 'false');
+  };
+  if (menu && drawer && !menu.dataset.wired) {
+    menu.dataset.wired = '1';
+    menu.onclick = () => {
+      const open = !drawer.classList.contains('is-open');
+      drawer.classList.toggle('is-open', open);
+      drawer.setAttribute('aria-hidden', open ? 'false' : 'true');
+      if (scrim) scrim.hidden = !open;
+      menu.setAttribute('aria-expanded', open ? 'true' : 'false');
+    };
+    if (scrim) scrim.onclick = close;
+    drawer.querySelectorAll('a').forEach((a) => a.addEventListener('click', close));
+  }
+}
+
+async function doLogout() {
+  try { await api('POST', '/api/auth/logout', {}); } catch {}
+  state.user = null;
+  nav('#/auth');
 }
 
 function paint(active, html) {
   app.className = '';
-  app.innerHTML = topbar(active) + `<main class="page">${html}</main>`;
-  const out = document.getElementById('logout');
-  if (out) out.onclick = async () => {
-    try { await api('POST', '/api/auth/logout', {}); } catch {}
-    state.user = null;
-    nav('#/auth');
-  };
+  app.innerHTML = html;
+  syncShell(active);
+  wireShell();
 }
 
 // ------------------------------------------------------------------ auth view
@@ -93,6 +141,7 @@ function paint(active, html) {
 function authView(mode = 'login') {
   app.className = '';
   app.innerHTML = `
+  <div class="view view-auth">
   <div class="auth">
     <div class="auth-art">
       <div class="art-glow"></div>
@@ -134,8 +183,11 @@ function authView(mode = 'login') {
         </p>
       </div>
     </div>
+  </div>
   </div>`;
 
+  syncShell('auth');
+  wireShell();
   app.querySelectorAll('[data-mode]').forEach((b) => {
     b.onclick = () => authView(b.dataset.mode);
   });
@@ -172,6 +224,7 @@ function authView(mode = 'login') {
 function resetView() {
   app.className = '';
   app.innerHTML = `
+  <div class="view view-auth">
   <div class="auth">
     <div class="auth-art"><div class="art-copy"><h1>كلمة سر جديدة</h1><p>المدرس بيديك كود، والكود بيشتغل مرة واحدة وبيقفل كل الجلسات القديمة.</p></div></div>
     <div class="auth-form">
@@ -187,7 +240,10 @@ function resetView() {
         <p class="muted tiny center" style="margin-top:14px"><a href="#/auth">رجوع للدخول</a></p>
       </div>
     </div>
+  </div>
   </div>`;
+  syncShell('auth');
+  wireShell();
   const form = document.getElementById('reset-form');
   form.onsubmit = async (e) => {
     e.preventDefault();
@@ -206,40 +262,67 @@ function resetView() {
 
 async function homeView() {
   paint('home', '<div class="loading">لحظة…</div>');
-  const [{ subjects }, me, lib] = await Promise.all([api('GET', '/api/subjects'), api('GET', '/api/me'), api('GET', '/api/library')]);
+  const [{ subjects }, me, lib] = await Promise.all([
+    api('GET', '/api/subjects'),
+    api('GET', '/api/me'),
+    api('GET', '/api/library').catch(() => ({ items: [] })),
+  ]);
   state.enrolled = me.enrolled || [];
-  const enrolledIds = new Set(state.enrolled.map((s) => s.id));
-  const totalExams = subjects.reduce((s, x) => s + x.exams, 0);
-  const allMedia = (lib && lib.items) || [];
-  const nVideos = allMedia.filter((m) => m.kind === 'video').length;
-  const nBooks = allMedia.filter((m) => m.kind === 'book').length;
-  const mediaCount = (sid) => allMedia.filter((m) => m.subject_id === sid).length;
+  const enrolledIds = new Set(state.enrolled.map((x) => x.id));
+  const items = (lib && lib.items) || [];
+  const countOf = (sid, kind) => items.filter((m) => m.subject_id === sid && m.kind === kind).length;
+  const rows = subjects.map((sub) => {
+    const joined = enrolledIds.has(sub.id);
+    const vids = countOf(sub.id, 'video');
+    const books = countOf(sub.id, 'book');
+    return `<div class="row" data-subject="${esc(sub.id)}" role="button" tabindex="0" aria-label="${joined ? 'افتح' : 'اشترك في'} ${esc(sub.title)}">
+      ${motif(sub.id)}
+      <span class="txt">
+        <span class="nm">${esc(sub.title)}</span>
+        <span class="meta">
+          <span class="mi">${ar(sub.exams)} امتحان</span><span class="msep">·</span>
+          <span class="mi">${ar(vids)} فيديو</span><span class="msep">·</span>
+          <span class="mi">${ar(books)} كتاب</span>
+        </span>
+      </span>
+      <span class="row-cta">${joined ? chev('is-open') : `<span class="cta-txt">اشتراك</span>${chev('is-off')}`}</span>
+    </div>`;
+  }).join('');
   paint('home', `
-    <div class="page-head">
-      <div>
-        <div class="eyebrow">أهلاً بيك</div>
-        <h1>${esc(state.user.name)}</h1>
-        <p>${subjects.length} مواد · ${totalExams} امتحان · ${nVideos} فيديو · ${nBooks} كتاب</p>
-      </div>
-      <a class="btn sm" href="#/library">شوف الفيديوهات والكتب (${nVideos + nBooks})</a>
+    <div class="view view-mat">
+      <div class="h-row"><p class="h">المواد</p><span class="muted tiny">${ar(subjects.length)} مواد</span></div>
+      ${rows || '<p class="hint">مفيش مواد لسه.</p>'}
     </div>
-    <div class="grid cols-3">
-      ${subjects.map((s) => `
-        <a class="tile" href="#/subject/${esc(s.id)}">
-          <div class="tile-title">${esc(s.title)}</div>
-          <div class="tile-meta"><span>${s.exams} امتحان</span><span>${s.questions} سؤال</span><span>${mediaCount(s.id)} فيديو/كتاب</span></div>
-          <div class="tile-foot">
-            ${enrolledIds.has(s.id) ? '<span class="badge">مشترك</span>' : '<span class="badge grey">لسه مشتركت</span>'}
-            <span class="spacer"></span>
-            <span class="badge gold">افتح</span>
-          </div>
-        </a>`).join('')}
-    </div>
-    <p class="footer-note">كل حاجة محفوظة على السيرفر — مفيش حد يقدر يمسحها من المتصفح.</p>
   `);
+  app.querySelectorAll('[data-subject]').forEach((row) => {
+    const go = () => nav(`#/subject/${row.dataset.subject}`);
+    row.onclick = go;
+    row.onkeydown = (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); go(); } };
+  });
 }
 
 // ------------------------------------------------------------------ subject
+
+function mediaRow(m) {
+  const isBook = m.kind === 'book';
+  return `<button type="button" class="mrow" data-media="${esc(m.id)}">
+    <span class="mrow-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${isBook
+      ? '<path d="M4 5.5h6.5A2.5 2.5 0 0 1 13 8v11a2 2 0 0 0-2-2H4z"/><path d="M20 5.5h-6.5A2.5 2.5 0 0 0 11 8v11a2 2 0 0 1 2-2h7z"/>'
+      : '<circle cx="12" cy="12" r="8.6"/><path d="M10 8.6 16 12l-6 3.4z"/>'}</svg></span>
+    <span class="txt">
+      <span class="nm">${esc(m.title)}</span>
+      <span class="meta"><span class="mi">${isBook ? 'كتاب PDF' : 'فيديو'}</span>${m.subject_title ? `<span class="msep">·</span><span class="mi">${esc(m.subject_title)}</span>` : ''}</span>
+    </span>
+    <span class="row-cta">${chev('is-open')}</span>
+  </button>`;
+}
+
+function wireMedia() {
+  app.querySelectorAll('[data-media]').forEach((b) => { b.onclick = () => nav(`#/watch/${encodeURIComponent(b.dataset.media)}`); });
+}
+
+let subjSeg = 'ex';
+let subjSegFor = '';
 
 async function subjectView(id) {
   paint('home', '<div class="loading">لحظة…</div>');
@@ -249,46 +332,66 @@ async function subjectView(id) {
     api('GET', '/api/library'),
     api('GET', '/api/me'),
   ]);
-  const subject = subjects.find((s) => s.id === id);
+  const subject = subjects.find((x) => x.id === id);
   if (!subject) return nav('#/');
-  const enrolled = (me.enrolled || []).some((s) => s.id === id);
+  const enrolled = (me.enrolled || []).some((x) => x.id === id);
   const media = items.filter((m) => m.subject_id === id);
+  const videos = media.filter((m) => m.kind === 'video');
+  const books = media.filter((m) => m.kind === 'book');
+  if (subjSegFor !== id) { subjSegFor = id; subjSeg = 'ex'; }
+  if (!['ex', 'sh', 'bk'].includes(subjSeg)) subjSeg = 'ex';
+
+  const segBtn = (key, label, n) => `<button type="button" role="tab" aria-selected="${subjSeg === key}" class="seg-btn${subjSeg === key ? ' is-on' : ''}" data-seg="${key}">${label} <span class="n">${ar(n)}</span></button>`;
+
+  let body = '';
+  if (subjSeg === 'ex') {
+    body = exams.length
+      ? exams.map((exam, i) => `
+        <button type="button" class="exrow" data-exam="${esc(exam.id)}">
+          <span class="num">${ar(i + 1)}</span>
+          <span class="b">
+            <span class="t">${esc(exam.title)}</span>
+            <span class="s">${ar(exam.duration_minutes)} دقيقة · ${ar(exam.question_count)} سؤال</span>
+            ${exam.best_score != null ? '' : (i === 0 ? '<span class="nx">كمّل من هنا</span>' : '')}
+          </span>
+          ${exam.best_score != null
+            ? `<span class="sc">${ar(exam.best_score)}٪</span>`
+            : '<span class="sc new">لم تحله</span>'}
+        </button>`).join('')
+      : '<p class="hint">لسه مفيش امتحانات في المادة دي.</p>';
+  } else if (subjSeg === 'sh') {
+    body = videos.length ? `<div class="stack">${videos.map(mediaRow).join('')}</div>` : '<p class="hint">لسه مفيش فيديوهات في المادة دي.</p>';
+  } else {
+    body = books.length ? `<div class="stack">${books.map(mediaRow).join('')}</div>` : '<p class="hint">لسه مفيش كتب في المادة دي.</p>';
+  }
+
   paint('home', `
-    <div class="page-head">
-      <div>
-        <div class="eyebrow">مادة</div>
-        <h1>${esc(subject.title)}</h1>
-        <p>${exams.length} امتحان · ${media.length} ملف في المكتبة</p>
+    <div class="view view-subj">
+      <div class="user">
+        <span class="user-name">${esc(subject.title)}</span>
+        <span class="user-actions"><a class="linkbtn back-link" href="#/" aria-label="رجوع إلى المواد">
+          <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg>
+          <span>رجوع</span></a></span>
       </div>
-      ${enrolled ? '<span class="badge">مشترك</span>' : `<button class="btn" id="enroll">اشترك في المادة</button>`}
+      <div class="seg" role="tablist">
+        ${segBtn('ex', 'الامتحانات', exams.length)}
+        ${segBtn('sh', 'الشرح', videos.length)}
+        ${segBtn('bk', 'الكتاب', books.length)}
+      </div>
+      ${enrolled ? '' : '<div class="hint enroll-hint"><span>اشترك في المادة عشان تفتح الفيديوهات والكتب والامتحانات.</span><button type="button" class="btn is-primary sm" id="enroll">اشترك في المادة</button></div>'}
+      ${body}
     </div>
-    <div class="grid cols-2">
-      ${exams.length ? exams.map((e) => `
-        <a class="tile" href="#/exam/${esc(e.id)}">
-          <div class="tile-title">${esc(e.title)}</div>
-          <div class="tile-meta"><span>${e.question_count} سؤال</span><span>${e.duration_minutes} دقيقة</span></div>
-          <div class="tile-foot">
-            ${e.best_score != null ? `<span class="badge">أحسن نتيجة ${e.best_score}/${e.best_total || '—'}</span>` : '<span class="badge grey">لسه ما امتحنتوش</span>'}
-            <span class="spacer"></span><span class="badge gold">ابدأ</span>
-          </div>
-        </a>`).join('') : '<div class="empty card">مفيش امتحانات في المادة دي لسه.</div>'}
-    </div>
-    ${media.length ? `
-      <h2 style="margin:26px 0 12px">مكتبة المادة</h2>
-      <div class="grid cols-2">
-        ${media.map((m) => `
-          <a class="tile" href="#/watch/${encodeURIComponent(m.id)}">
-            <div class="tile-title">${esc(m.title)}</div>
-            <div class="tile-meta"><span>${m.kind === 'book' ? 'كتاب PDF' : 'فيديو'}</span></div>
-            <div class="tile-foot"><span class="badge ${m.kind === 'book' ? 'gold' : ''}">${m.kind === 'book' ? 'افتح الكتاب' : 'شغّل الفيديو'}</span></div>
-          </a>`).join('')}
-      </div>` : ''}
   `);
-  const btn = document.getElementById('enroll');
-  if (btn) btn.onclick = async () => {
-    try { await api('POST', '/api/enroll', { subject_id: id }); toast('تم الاشتراك'); subjectView(id); }
-    catch (err) { toast(err.message, true); }
-  };
+  app.querySelectorAll('[data-seg]').forEach((b) => { b.onclick = () => { subjSeg = b.dataset.seg; subjectView(id); }; });
+  app.querySelectorAll('[data-exam]').forEach((b) => { b.onclick = () => nav(`#/exam/${b.dataset.exam}`); });
+  wireMedia();
+  if (!enrolled) {
+    const btn = document.getElementById('enroll');
+    if (btn) btn.onclick = async () => {
+      try { await api('POST', '/api/enroll', { subject_id: id }); toast('تم الاشتراك'); subjectView(id); }
+      catch (err) { toast(err.message, true); }
+    };
+  }
 }
 
 // ------------------------------------------------------------------ exam
@@ -311,7 +414,8 @@ async function examView(id) {
   const total = questions.length;
 
   app.className = '';
-  app.innerHTML = topbar('home') + `
+  app.innerHTML = `
+  <div class="view view-ex">
   <div class="exam-head">
     <div class="inner">
       <div class="timer" id="timer">--:--</div>
@@ -319,12 +423,11 @@ async function examView(id) {
       <span class="muted tiny" id="counter" dir="ltr">0 / ${total}</span>
     </div>
   </div>
-  <main class="page" style="padding-top:0">
-    <div class="page-head"><div><div class="eyebrow">${esc(exam.title)}</div><h1 style="font-size:1.3rem">${total} سؤال</h1></div></div>
+    <div class="page-head"><div><div class="eyebrow">${esc(exam.title)}</div><h1 style="font-size:1.3rem">${ar(total)} سؤال</h1></div></div>
     <div id="questions">
       ${questions.map((q, i) => `
         <div class="card qcard" data-qid="${esc(q.id)}">
-          <div class="qnum">سؤال ${i + 1} من ${total}</div>
+          <div class="qnum">سؤال ${ar(i + 1)} من ${ar(total)}</div>
           <div class="qprompt">${esc(q.prompt)}</div>
           ${q.kind === 'blank'
             ? `<input class="blank-input" type="text" data-blank="${esc(q.id)}" placeholder="اكتب الإجابة" autocomplete="off">`
@@ -341,10 +444,7 @@ async function examView(id) {
       <p class="muted tiny" id="submit-hint">لسه فاضل ${total} سؤال</p>
       <button class="btn" id="submit-exam">سلّم الامتحان</button>
     </div>
-  </main>`;
-
-  const out = document.getElementById('logout');
-  if (out) out.onclick = async () => { try { await api('POST', '/api/auth/logout', {}); } catch {} location.hash = '#/auth'; };
+  </div>`;
 
   const updateProgress = () => {
     const answered = Object.keys(answers).filter((k) => answers[k] !== undefined && answers[k] !== '').length;
@@ -376,6 +476,8 @@ async function examView(id) {
     el.classList.toggle('low', left < 5 * 60000);
     if (left <= 0) { clearInterval(examTimer); submit(true); }
   };
+  syncShell('home');
+  wireShell();
   clearInterval(examTimer);
   examTimer = setInterval(tick, 1000);
   tick();
@@ -479,30 +581,19 @@ async function resultsView() {
 async function libraryView() {
   paint('library', '<div class="loading">لحظة…</div>');
   const [{ items }, me] = await Promise.all([api('GET', '/api/library'), api('GET', '/api/me')]);
-  const enrolledIds = new Set(((me && me.enrolled) || []).map((s) => s.id));
-  const books = items.filter((i) => i.kind === 'book');
-  const videos = items.filter((i) => i.kind === 'video');
+  const enrolledIds = new Set(((me && me.enrolled) || []).map((x) => x.id));
+  const videos = items.filter((m) => m.kind === 'video');
+  const books = items.filter((m) => m.kind === 'book');
   paint('library', `
-    <div class="page-head"><div><div class="eyebrow">المكتبة</div><h1>الكتب والفيديوهات</h1><p>${books.length} كتاب · ${videos.length} فيديو</p></div></div>
-    <h2 style="margin-bottom:12px">الفيديوهات <span class="muted tiny">(${videos.length})</span></h2>
-    <div class="grid cols-3">
-      ${videos.map((m) => `
-        <a class="tile" href="#/watch/${encodeURIComponent(m.id)}">
-          <div class="tile-title">${esc(m.title)}</div>
-          <div class="tile-meta"><span>${esc(m.subject_title || '')}</span></div>
-          <div class="tile-foot">${enrolledIds.has(m.subject_id) ? '' : '<span class="badge grey">محتاج اشتراك</span>'}<span class="spacer"></span><span class="badge">فيديو</span></div>
-        </a>`).join('') || '<div class="empty card">مفيش فيديوهات.</div>'}
-    </div>
-    <h2 style="margin:26px 0 12px">الكتب <span class="muted tiny">(${books.length})</span></h2>
-    <div class="grid cols-3">
-      ${books.map((m) => `
-        <a class="tile" href="#/watch/${encodeURIComponent(m.id)}">
-          <div class="tile-title">${esc(m.title)}</div>
-          <div class="tile-meta"><span>${esc(m.subject_title || '')}</span></div>
-          <div class="tile-foot">${enrolledIds.has(m.subject_id) ? '' : '<span class="badge grey">محتاج اشتراك</span>'}<span class="spacer"></span><span class="badge gold">PDF</span></div>
-        </a>`).join('') || '<div class="empty card">مفيش كتب.</div>'}
+    <div class="view view-mat">
+      <div class="h-row"><p class="h">المكتبة</p><span class="muted tiny">${ar(videos.length)} فيديو · ${ar(books.length)} كتاب</span></div>
+      <p class="hint">الفيديوهات</p>
+      <div class="stack">${videos.map(mediaRow).join('') || '<p class="hint">مفيش فيديوهات.</p>'}</div>
+      <p class="hint" style="margin-top:18px">الكتب</p>
+      <div class="stack">${books.map(mediaRow).join('') || '<p class="hint">مفيش كتب.</p>'}</div>
     </div>
   `);
+  wireMedia();
 }
 
 // ------------------------------------------------------------------ watch
@@ -513,18 +604,18 @@ async function watchView(id) {
   try {
     const { items } = await api('GET', '/api/library');
     item = (items || []).find((m) => m.id === id) || {};
-  } catch { /* the link call below reports the real problem */ }
+  } catch {}
   let link;
   try {
     link = await api('POST', '/api/media/link', { media_id: id });
   } catch (err) {
     const needEnroll = err.status === 403 && item.subject_id;
     paint('library', `
-      <div class="card center">
-        <h2>${needEnroll ? 'الملف ده جوه مادة لسه مشتركت فيها' : 'مش قادر أفتح الملف'}</h2>
-        <p class="muted">${esc(err.message)}</p>
-        ${needEnroll ? `<button class="btn" id="enroll-then-watch">اشترك في ${esc(item.subject_title || 'المادة')} وشغّل الملف</button>` : ''}
-        <p style="margin-top:14px"><a class="btn ghost sm" href="#/library">رجوع للمكتبة</a></p>
+      <div class="view view-subj">
+        <div class="user"><span class="user-name">${needEnroll ? 'الملف ده جوه مادة' : 'مش قادر أفتح الملف'}</span>
+          <span class="user-actions"><a class="linkbtn back-link" href="#/library"><span>رجوع</span></a></span></div>
+        <p class="hint">${esc(err.message)}</p>
+        ${needEnroll ? `<button type="button" class="btn is-primary" id="enroll-then-watch">اشترك في ${esc(item.subject_title || 'المادة')} وشغّل الملف</button>` : ''}
       </div>`);
     const eb = document.getElementById('enroll-then-watch');
     if (eb) eb.onclick = async () => {
@@ -535,12 +626,14 @@ async function watchView(id) {
     return;
   }
   paint('library', `
-    <div class="page-head"><div><div class="eyebrow">${link.kind === 'book' ? 'كتاب' : 'فيديو'}</div><h1>${esc(link.title)}</h1>
-      <p class="muted tiny">الرابط ده صالح ١٠ دقايق وبعدها بيتقفل لوحده.</p></div>
-      <a class="btn ghost sm" href="${esc(link.url)}" target="_blank" rel="noopener">افتح في تاب جديد</a></div>
-    ${link.kind === 'book'
-      ? `<iframe src="${esc(link.url)}" style="width:100%;height:75vh;border:1px solid var(--line);border-radius:16px;background:#fff" title="${esc(link.title)}"></iframe>`
-      : `<video src="${esc(link.url)}" controls autoplay playsinline style="width:100%;max-height:75vh;border-radius:16px;background:#000"></video>`}
+    <div class="view view-subj">
+      <div class="user"><span class="user-name">${esc(link.title)}</span>
+        <span class="user-actions"><a class="linkbtn back-link" href="#/library"><span>رجوع</span></a></span></div>
+      <p class="hint">الرابط ده صالح ١٠ دقايق وبعدها بيتقفل لوحده. <a class="linkbtn" href="${esc(link.url)}" target="_blank" rel="noopener">افتح في تاب جديد</a></p>
+      ${link.kind === 'book'
+        ? `<iframe src="${esc(link.url)}" class="reader" title="${esc(link.title)}"></iframe>`
+        : `<video src="${esc(link.url)}" controls autoplay playsinline class="player"></video>`}
+    </div>
   `);
 }
 
