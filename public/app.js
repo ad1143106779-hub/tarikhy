@@ -102,9 +102,15 @@ function syncShell(active) {
   });
   const topBtn = document.getElementById('top-av-btn');
   const topAv = document.getElementById('top-av');
-  if (topBtn && topAv) {
-    if (av) { topAv.src = av; topBtn.hidden = false; topBtn.onclick = () => nav('#/account'); }
-    else topBtn.hidden = true;
+  const topIni = document.getElementById('top-av-i');
+  if (topBtn && topAv && topIni) {
+    if (state.user) {
+      const initial = String(state.user.name || '؟').trim().slice(0, 1) || '؟';
+      topBtn.hidden = false;
+      topBtn.onclick = () => nav('#/account');
+      if (av) { topAv.src = av; topAv.hidden = false; topIni.hidden = true; }
+      else { topAv.hidden = true; topAv.removeAttribute('src'); topIni.hidden = false; topIni.textContent = initial; }
+    } else { topBtn.hidden = true; }
   }
 }
 
@@ -884,7 +890,8 @@ async function accountView() {
       const res = await api('POST', '/api/me/profile', { name: val });
       state.user = { ...state.user, name: res.user.name };
       syncShell('account');
-      box.innerHTML = '<div class="ok-box">تم حفظ الاسم.</div>';
+      box.innerHTML = '';
+      toast('تم حفظ الاسم');
     } catch (err) {
       box.innerHTML = `<div class="error-box">${esc(err.message)}</div>`;
     }
