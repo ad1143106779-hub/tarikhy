@@ -604,3 +604,166 @@ tr:last-child td { border-bottom: 0; }
 @media (prefers-reduced-motion: reduce) {
     .intro, .intro-inner, .intro-word, .intro-rule, .view { animation: none !important; transition: none !important; }
 }
+
+/* ==========================================================================
+   الوضع النهاري — نفس النظام، نفس الحروف والمسافات، بس على ورق كريمي
+   ========================================================================== */
+:root[data-theme="light"] {
+    color-scheme: light;
+    --bg-deep: #f6efe7;
+    --bg-veil: #fffdf9;
+    --surface: rgba(255, 253, 249, 0.96);
+    --surface-flat: #fffdf9;
+    --surface-2: rgba(28, 21, 18, 0.045);
+    --surface-3: rgba(28, 21, 18, 0.08);
+    --surface-4: rgba(28, 21, 18, 0.12);
+    --line: rgba(28, 21, 18, 0.11);
+    --line-2: rgba(28, 21, 18, 0.19);
+    --text: #1b1410;
+    --text-2: rgba(27, 20, 16, 0.76);
+    --text-3: rgba(27, 20, 16, 0.56);
+    --accent: #1f6b57;
+    --accent-strong: #14503f;
+    --accent-soft: rgba(31, 107, 87, 0.1);
+    --accent-line: rgba(31, 107, 87, 0.32);
+    --accent-ink: #f6efe7;
+    --danger: #a4373c;
+    --danger-soft: rgba(164, 55, 60, 0.09);
+    --danger-line: rgba(164, 55, 60, 0.34);
+    --shadow-3: 0 2px 6px rgba(28, 21, 18, 0.06), 0 22px 48px -26px rgba(28, 21, 18, 0.28);
+}
+
+:root[data-theme="light"] body::before {
+    background-image:
+        radial-gradient(120% 70% at 50% 0%, rgba(31, 107, 87, 0.1) 0%, rgba(31, 107, 87, 0.03) 34%, rgba(246, 239, 231, 0) 70%),
+        radial-gradient(90% 60% at 50% 100%, rgba(31, 107, 87, 0.05) 0%, rgba(246, 239, 231, 0) 72%),
+        url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='64' viewBox='0 0 64 64'%3E%3Cg fill='none' stroke='%231f6b57' stroke-opacity='0.10' stroke-width='0.9'%3E%3Cpath d='M32 0 64 32 32 64 0 32z'/%3E%3Cpath d='M32 16 48 32 32 48 16 32z'/%3E%3C/g%3E%3C/svg%3E");
+}
+
+:root[data-theme="light"] body::after {
+    background: linear-gradient(180deg, rgba(246, 239, 231, 0.55) 0%, rgba(246, 239, 231, 0.72) 45%, rgba(246, 239, 231, 0.9) 100%);
+}
+
+:root[data-theme="light"] .card {
+    background-color: #fffdf9;
+    background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.9) 0%, rgba(255, 255, 255, 0.4) 30%, rgba(28, 21, 18, 0.03) 100%);
+    box-shadow: inset 0 1px 0 #fff, var(--shadow-3);
+}
+
+:root[data-theme="light"] .topbar {
+    background: rgba(255, 253, 249, 0.97);
+}
+
+:root[data-theme="light"] .exam-head {
+    background: rgba(255, 253, 249, 0.95);
+}
+
+:root[data-theme="light"] .notif {
+    background: rgba(255, 253, 249, 0.99);
+}
+
+:root[data-theme="light"] .vplay {
+    background: radial-gradient(circle at 50% 45%, rgba(31, 107, 87, 0.14), rgba(246, 239, 231, 0.96) 72%);
+}
+
+:root[data-theme="light"] .intro {
+    background:
+        radial-gradient(120% 80% at 50% 30%, rgba(31, 107, 87, 0.12) 0%, rgba(246, 239, 231, 0) 62%),
+        #f6efe7;
+}
+
+:root[data-theme="light"] .side,
+:root[data-theme="light"] .drawer {
+    background: rgba(255, 253, 249, 0.96);
+}
+
+/* زرار تبديل الوضع */
+.theme-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 9px;
+    width: 100%;
+    padding: 10px 12px;
+    margin-bottom: 6px;
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    background: var(--surface-2);
+    color: var(--text-2);
+    font: inherit;
+    font-size: 13.5px;
+    cursor: pointer;
+}
+
+.theme-btn:hover { border-color: var(--line-2); color: var(--text); }
+.theme-btn svg { width: 17px; height: 17px; }
+
+/* ---------- الإعدادات ---------- */
+.set-card {
+    padding: 14px;
+    margin-bottom: 12px;
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    background: var(--surface-flat);
+}
+
+.set-t { margin: 0 0 10px; font-size: 14.5px; font-weight: 700; color: var(--text); }
+
+.av-row { display: flex; align-items: center; gap: 14px; }
+.av-acts { display: grid; gap: 8px; justify-items: start; }
+.av-acts .muted { margin: 0; }
+
+.av-big {
+    display: grid;
+    place-items: center;
+    width: 68px; height: 68px;
+    border-radius: 20px;
+    overflow: hidden;
+    border: 1px solid var(--line-2);
+    background: var(--surface-2);
+    color: var(--accent-strong);
+    font-family: var(--font-display);
+    font-size: 1.4rem;
+    font-weight: 700;
+    flex: 0 0 auto;
+}
+
+.av-big img { width: 100%; height: 100%; object-fit: cover; }
+
+.av {
+    width: 30px; height: 30px;
+    border-radius: 9px;
+    object-fit: cover;
+    border: 1px solid var(--line-2);
+    flex: 0 0 auto;
+}
+
+.av-sm { width: 26px; height: 26px; border-radius: 8px; }
+
+/* ---------- الحقول: نفس شكلها في الوضعين ---------- */
+.field input,
+.mat-search input,
+.blank-input,
+input[type="text"],
+input[type="password"],
+input[type="search"],
+input[type="tel"],
+input[type="file"] {
+    background: var(--surface-2);
+    color: var(--text);
+    border: 1px solid var(--line-2);
+    border-radius: 12px;
+}
+
+.field input:focus,
+.mat-search input:focus,
+.blank-input:focus {
+    outline: none;
+    border-color: var(--accent-line);
+    box-shadow: 0 0 0 3px var(--accent-soft);
+}
+
+:root[data-theme="light"] .field input,
+:root[data-theme="light"] .mat-search input,
+:root[data-theme="light"] .blank-input {
+    background: #fff;
+}
