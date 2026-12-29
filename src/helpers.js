@@ -17,7 +17,7 @@ export function bad(message, status = 400) {
 export async function audit(ctx, action, targetType, targetId, detail) {
   const { env, req, session } = ctx;
   await env.db.run(
-    'INSERT INTO audit_log (ts, actor_id, actor_name, action, target_type, target_id, detail, ip) VALUES (?,?,?,?,?,?,?,?)',
+    'INSERT INTO audit_log (ts, actor_id, actor_name, action, target_type, target_id, detail, ip, user_agent) VALUES (?,?,?,?,?,?,?,?,?)',
     [
       U.nowISO(),
       session ? session.user.id : null,
@@ -27,6 +27,7 @@ export async function audit(ctx, action, targetType, targetId, detail) {
       targetId || null,
       detail ? JSON.stringify(detail).slice(0, 4000) : null,
       U.clientIp(req),
+      String(req.headers.get('user-agent') || '').slice(0, 200),
     ],
   );
 }
