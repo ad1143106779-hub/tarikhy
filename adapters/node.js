@@ -159,7 +159,7 @@ async function serveStatic(req, res, url) {
       ...SECURITY_HEADERS,
       'content-type': MIME[ext] || 'application/octet-stream',
       'content-length': data.length,
-      'cache-control': isHtml ? 'no-store' : 'public, max-age=3600',
+      'cache-control': isHtml ? 'no-store' : 'no-cache',
     });
     res.end(req.method === 'HEAD' ? undefined : data);
   } catch {
