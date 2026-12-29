@@ -95,9 +95,21 @@ function syncShell(active) {
   if (dn) dn.innerHTML = document.getElementById('side-nm') ? document.getElementById('side-nm').innerHTML : '';
   const adminLink = document.getElementById('admin-link');
   if (adminLink) adminLink.hidden = !(state.user && state.user.role === 'owner');
+  const av = state.user && state.user.avatar;
+  [['side-av'], ['drawer-av']].forEach(([id]) => {
+    const el = document.getElementById(id);
+    if (el) { if (av) { el.src = av; el.hidden = false; } else { el.hidden = true; el.removeAttribute('src'); } }
+  });
+  const topBtn = document.getElementById('top-av-btn');
+  const topAv = document.getElementById('top-av');
+  if (topBtn && topAv) {
+    if (av) { topAv.src = av; topBtn.hidden = false; topBtn.onclick = () => nav('#/account'); }
+    else topBtn.hidden = true;
+  }
 }
 
 function wireShell() {
+  wireTheme();
   const out = document.getElementById('side-out');
   if (out) out.onclick = doLogout;
   document.querySelectorAll('[data-out]').forEach((b) => { b.onclick = doLogout; });
@@ -135,6 +147,34 @@ function wireShell() {
     if (scrim) scrim.onclick = close;
     drawer.querySelectorAll('a').forEach((a) => a.addEventListener('click', close));
   }
+}
+
+// ------------------------------------------------------------------ theme
+
+const THEME_KEY = 'theme';
+const systemTheme = () => (window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark');
+const currentTheme = () => (document.documentElement.dataset.theme === 'light' ? 'light' : 'dark');
+
+function applyTheme(theme, persist) {
+  document.documentElement.dataset.theme = theme;
+  if (persist) { try { localStorage.setItem(THEME_KEY, theme); } catch {} }
+  const label = theme === 'light' ? 'الوضع الليلي' : 'الوضع النهاري';
+  document.querySelectorAll('#theme-toggle span').forEach((el) => { el.textContent = label; });
+}
+
+function wireTheme() {
+  const flip = () => applyTheme(currentTheme() === 'light' ? 'dark' : 'light', true);
+  ['theme-toggle', 'theme-toggle-m'].forEach((id) => {
+    const el = document.getElementById(id);
+    if (el && !el.dataset.wired) { el.dataset.wired = '1'; el.onclick = flip; }
+  });
+  applyTheme(currentTheme(), false);
+}
+
+if (window.matchMedia) {
+  const mq = window.matchMedia('(prefers-color-scheme: light)');
+  const onChange = () => { let saved = null; try { saved = localStorage.getItem(THEME_KEY); } catch {} if (!saved) applyTheme(systemTheme(), false); };
+  if (mq.addEventListener) mq.addEventListener('change', onChange);
 }
 
 async function fillNotifications() {
@@ -772,25 +812,116 @@ async function watchView(id) {
 async function accountView() {
   paint('account', '<div class="loading">لحظة…</div>');
   const me = await api('GET', '/api/me');
+  state.user = me.user;
+  const initials = String(me.user.name || '').trim().slice(0, 1) || '؟';
   paint('account', `
-    <div class="page-head"><div><div class="eyebrow">حسابي</div><h1>${esc(me.user.name)}</h1><p>@${esc(me.user.username)} · ${me.user.role === 'owner' ? 'المدرس' : 'طالب'}</p></div></div>
-    <div class="grid cols-2">
-      <div class="card">
-        <h2>تغيير كلمة السر</h2>
+    <div class="view view-set">
+      <div class="user">
+        <span class="user-name">الإعدادات</span>
+        <span class="user-actions"><a class="linkbtn" href="#/">رجوع</a></span>
+      </div>
+
+      <section class="set-card">
+        <h3 class="set-t">الصورة الشخصية</h3>
+        <div class="av-row">
+          <span class="av-big" id="av-big">${me.user.avatar ? `<img src="${esc(me.user.avatar)}" alt="">` : esc(initials)}</span>
+          <div class="av-acts">
+            <button type="button" class="btn is-primary sm" id="av-pick">ارفع صورة</button>
+            ${me.user.avatar ? '<button type="button" class="btn sm ghost" id="av-clear">شيلها</button>' : ''}
+            <input type="file" id="av-file" accept="image/*" hidden>
+            <p class="muted tiny">بتظهر في القايمة الجانبية والشريط العلوي.</p>
+          </div>
+        </div>
+      </section>
+
+      <section class="set-card">
+        <h3 class="set-t">الاسم الظاهر</h3>
+        <div id="name-msg"></div>
+        <div class="field"><label for="set-name">الاسم</label>
+          <input id="set-name" type="text" value="${esc(me.user.name)}" maxlength="60"></div>
+        <button type="button" class="btn is-primary sm" id="name-save">حفظ الاسم</button>
+      </section>
+
+      <section class="set-card">
+        <h3 class="set-t">كلمة السر</h3>
         <p class="muted tiny">لما تغيّرها، كل الأجهزة التانية بتخرج تلقائي.</p>
         <div id="pw-msg"></div>
         <form id="pw-form">
           <div class="field"><label>كلمة السر الحالية</label><input type="password" name="current" required></div>
           <div class="field"><label>كلمة السر الجديدة</label><input type="password" name="next" required></div>
-          <button class="btn" type="submit">حفظ</button>
+          <button class="btn sm" type="submit">تغيير كلمة السر</button>
         </form>
-      </div>
-      <div class="card">
-        <h2>المواد المشترك فيها</h2>
-        ${me.enrolled.length ? `<div class="stack" style="margin-top:10px">${me.enrolled.map((s) => `<a class="tile tight" href="#/subject/${esc(s.id)}"><div class="tile-title">${esc(s.title)}</div></a>`).join('')}</div>` : '<p class="muted">مشتركتش في مواد لسه.</p>'}
-      </div>
+      </section>
+
+      <section class="set-card">
+        <h3 class="set-t">المظهر</h3>
+        <button type="button" class="theme-btn" id="theme-toggle-set">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 3v2"/><path d="M12 19v2"/><path d="M5 12H3"/><path d="M21 12h-2"/></svg>
+          <span>${currentTheme() === 'light' ? 'الوضع الليلي' : 'الوضع النهاري'}</span>
+        </button>
+      </section>
+
+      ${me.user.role === 'owner' ? `<section class="set-card">
+        <h3 class="set-t">الأمان</h3>
+        <p class="muted tiny">المصادقة الثنائية والجلسات والأجهزة المتصلة في لوحة الإدارة.</p>
+        <a class="btn sm" href="#/admin">افتح الإدارة</a>
+      </section>` : ''}
     </div>
   `);
+
+  const setThemeBtn = document.getElementById('theme-toggle-set');
+  if (setThemeBtn) setThemeBtn.onclick = () => {
+    applyTheme(currentTheme() === 'light' ? 'dark' : 'light', true);
+    setThemeBtn.querySelector('span').textContent = currentTheme() === 'light' ? 'الوضع الليلي' : 'الوضع النهاري';
+  };
+
+  const nameSave = document.getElementById('name-save');
+  nameSave.onclick = async () => {
+    const val = document.getElementById('set-name').value.trim();
+    const box = document.getElementById('name-msg');
+    nameSave.disabled = true;
+    try {
+      const res = await api('POST', '/api/me/profile', { name: val });
+      state.user = { ...state.user, name: res.user.name };
+      syncShell('account');
+      box.innerHTML = '<div class="ok-box">تم حفظ الاسم.</div>';
+    } catch (err) {
+      box.innerHTML = `<div class="error-box">${esc(err.message)}</div>`;
+    }
+    nameSave.disabled = false;
+  };
+
+  const pick = document.getElementById('av-pick');
+  const file = document.getElementById('av-file');
+  pick.onclick = () => file.click();
+  file.onchange = async () => {
+    const f = file.files && file.files[0];
+    if (!f) return;
+    pick.disabled = true;
+    pick.textContent = 'بنرفع…';
+    try {
+      const data = await shrinkImage(f, 192);
+      const res = await api('POST', '/api/me/avatar', { data });
+      state.user = { ...state.user, avatar: res.avatar };
+      document.getElementById('av-big').innerHTML = `<img src="${esc(res.avatar)}" alt="">`;
+      syncShell('account');
+      toast('تم تحديث الصورة');
+    } catch (err) {
+      toast(err.message, true);
+    }
+    pick.disabled = false;
+    pick.textContent = 'ارفع صورة';
+  };
+  const clear = document.getElementById('av-clear');
+  if (clear) clear.onclick = async () => {
+    try {
+      await api('DELETE', '/api/me/avatar');
+      state.user = { ...state.user, avatar: null };
+      syncShell('account');
+      accountView();
+    } catch (err) { toast(err.message, true); }
+  };
+
   document.getElementById('pw-form').onsubmit = async (e) => {
     e.preventDefault();
     const fd = new FormData(e.target);
@@ -802,6 +933,27 @@ async function accountView() {
       document.getElementById('pw-msg').innerHTML = `<div class="error-box">${esc(err.message)}</div>`;
     }
   };
+}
+
+function shrinkImage(file, size) {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onerror = () => reject(new Error('مش قادر أقرا الصورة'));
+    reader.onload = () => {
+      const img = new Image();
+      img.onerror = () => reject(new Error('الصورة مش مقروءة'));
+      img.onload = () => {
+        const side = Math.min(img.width, img.height);
+        const canvas = document.createElement('canvas');
+        canvas.width = size; canvas.height = size;
+        const ctx = canvas.getContext('2d');
+        ctx.drawImage(img, (img.width - side) / 2, (img.height - side) / 2, side, side, 0, 0, size, size);
+        resolve(canvas.toDataURL('image/jpeg', 0.82));
+      };
+      img.src = String(reader.result);
+    };
+    reader.readAsDataURL(file);
+  });
 }
 
 // ------------------------------------------------------------------ router
