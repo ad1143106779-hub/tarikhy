@@ -6,6 +6,7 @@ import * as U from './util.js';
 import * as A from './auth.js';
 import { signMediaUrl, verifyMediaSig } from './media.js';
 import { handleAdmin } from './admin.js';
+import { verifyTotp, generateSecret, otpauthUri } from './totp.js';
 import { PASS_MARK, audit, bad, withCookies, throttleCheck, throttleFail, USERNAME_RE, normalizeUsername } from './helpers.js';
 
 export async function handle(req, env) {
@@ -39,6 +40,7 @@ export async function handle(req, env) {
     if (path === '/api/auth/reset' && method === 'POST') return await resetWithCode(ctx);
     if (path === '/api/setup' && method === 'POST') return await setupOwner(ctx);
     if (path === '/api/public/info' && method === 'GET') return await publicInfo(ctx);
+    if (path === '/api/alerts' && method === 'GET') return await alertsFeed(ctx);
 
     // ---- authenticated ----
     if (!session) return U.fail(401, 'auth', 'لازم تسجل دخول');
@@ -144,9 +146,25 @@ async function login(ctx) {
   if (!user || !ok) {
     await throttleFail(env, `login:${ip}`);
     await throttleFail(env, `login-user:${username}`);
+    await audit({ ...ctx, session: { user: { id: user ? user.id : null, name: user ? user.name : username } } },
+      'login_failed', 'user', user ? user.id : null, { username, ip });
     throw bad('اسم المستخدم أو كلمة السر غلط', 401);
   }
   if (user.status !== 'active') throw bad('الحساب موقوف، كلم المدرس', 403);
+
+  // Second factor for the owner only.
+  if (user.role === 'owner' && user.totp_enabled) {
+    const code = U.str(body.totp, 20);
+    const recovery = U.str(body.recovery, 40);
+    let passed = false;
+    if (code) passed = await verifyTotp(user.totp_secret, code);
+    if (!passed && recovery) passed = await consumeRecoveryCode(env, user.id, recovery);
+    if (!passed) {
+      await throttleFail(env, `login:${ip}`);
+      await audit({ ...ctx, session: { user: { id: user.id, name: user.name } } }, 'login_second_factor_failed', 'user', user.id, { ip });
+      return U.fail(401, 'totp_required', code || recovery ? 'الكود غلط' : 'اكتب كود المصادقة');
+    }
+  }
 
   await env.db.run('UPDATE users SET last_login_at = ? WHERE id = ?', [U.nowISO(), user.id]);
   const s = await A.createSession(env, user.id, req);
@@ -241,6 +259,40 @@ async function setupOwner(ctx) {
   );
   await audit({ ...ctx, session: { user: { id, name: 'setup', role: 'owner' } } }, 'owner_created', 'user', id, { username });
   return U.json({ ok: true, user: { id, username, role: 'owner' } }, 201);
+}
+
+async function consumeRecoveryCode(env, userId, code) {
+  const hash = await U.sha256Hex(`recovery:${userId}:${String(code).trim().toUpperCase()}`);
+  const row = await env.db.get('SELECT code_hash, used_at FROM recovery_codes WHERE code_hash = ? AND user_id = ?', [hash, userId]);
+  if (!row || row.used_at) return false;
+  await env.db.run('UPDATE recovery_codes SET used_at = ? WHERE code_hash = ?', [U.nowISO(), hash]);
+  return true;
+}
+
+export async function alertsFeed(ctx) {
+  const { env, req, url } = ctx;
+  const expected = env.ALERTS_TOKEN || '';
+  const given = (req.headers.get('authorization') || '').replace(/^Bearer\s+/i, '').trim();
+  if (!expected || !U.safeEqual(expected, given)) return U.fail(403, 'forbidden', 'ممنوع');
+  const sinceId = U.int(url.searchParams.get('since_id'), 0);
+  const limit = Math.min(U.int(url.searchParams.get('limit'), 50), 100);
+  const rows = sinceId
+    ? await env.db.all('SELECT * FROM audit_log WHERE id > ? ORDER BY id DESC LIMIT ?', [sinceId, limit])
+    : await env.db.all('SELECT * FROM audit_log ORDER BY id DESC LIMIT ?', [limit]);
+  return U.json({
+    count: rows.length,
+    latest_id: rows.length ? rows[0].id : sinceId,
+    events: rows.map((r) => ({
+      id: r.id,
+      ts: r.ts,
+      kind: r.action,
+      actor: r.actor_name,
+      ip: r.ip,
+      user_agent: r.user_agent || null,
+      target: [r.target_type, r.target_id].filter(Boolean).join(':'),
+      detail: r.detail ? JSON.parse(r.detail) : null,
+    })),
+  });
 }
 
 async function resolveAccount(env, raw) {
