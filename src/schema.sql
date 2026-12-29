@@ -8,6 +8,8 @@ CREATE TABLE IF NOT EXISTS users (
   role TEXT NOT NULL DEFAULT 'student' CHECK (role IN ('owner','student')),
   status TEXT NOT NULL DEFAULT 'active' CHECK (status IN ('active','disabled')),
   must_reset INTEGER NOT NULL DEFAULT 0,
+  totp_secret TEXT,
+  totp_enabled INTEGER NOT NULL DEFAULT 0,
   password_hash TEXT NOT NULL,
   password_changed_at TEXT NOT NULL,
   created_at TEXT NOT NULL,
@@ -123,8 +125,16 @@ CREATE TABLE IF NOT EXISTS audit_log (
   target_type TEXT,
   target_id TEXT,
   detail TEXT,
-  ip TEXT
+  ip TEXT,
+  user_agent TEXT
 );
 CREATE INDEX IF NOT EXISTS idx_audit_ts ON audit_log(ts DESC);
 
 CREATE TABLE IF NOT EXISTS settings (key TEXT PRIMARY KEY, value TEXT NOT NULL);
+
+CREATE TABLE IF NOT EXISTS recovery_codes (
+  code_hash TEXT PRIMARY KEY,
+  user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  created_at TEXT NOT NULL,
+  used_at TEXT
+);
