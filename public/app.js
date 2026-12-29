@@ -478,7 +478,8 @@ async function resultsView() {
 
 async function libraryView() {
   paint('library', '<div class="loading">لحظة…</div>');
-  const { items } = await api('GET', '/api/library');
+  const [{ items }, me] = await Promise.all([api('GET', '/api/library'), api('GET', '/api/me')]);
+  const enrolledIds = new Set(((me && me.enrolled) || []).map((s) => s.id));
   const books = items.filter((i) => i.kind === 'book');
   const videos = items.filter((i) => i.kind === 'video');
   paint('library', `
@@ -489,7 +490,7 @@ async function libraryView() {
         <a class="tile" href="#/watch/${encodeURIComponent(m.id)}">
           <div class="tile-title">${esc(m.title)}</div>
           <div class="tile-meta"><span>${esc(m.subject_title || '')}</span></div>
-          <div class="tile-foot"><span class="badge">فيديو</span></div>
+          <div class="tile-foot">${enrolledIds.has(m.subject_id) ? '' : '<span class="badge grey">محتاج اشتراك</span>'}<span class="spacer"></span><span class="badge">فيديو</span></div>
         </a>`).join('') || '<div class="empty card">مفيش فيديوهات.</div>'}
     </div>
     <h2 style="margin:26px 0 12px">الكتب <span class="muted tiny">(${books.length})</span></h2>
@@ -498,7 +499,7 @@ async function libraryView() {
         <a class="tile" href="#/watch/${encodeURIComponent(m.id)}">
           <div class="tile-title">${esc(m.title)}</div>
           <div class="tile-meta"><span>${esc(m.subject_title || '')}</span></div>
-          <div class="tile-foot"><span class="badge gold">PDF</span></div>
+          <div class="tile-foot">${enrolledIds.has(m.subject_id) ? '' : '<span class="badge grey">محتاج اشتراك</span>'}<span class="spacer"></span><span class="badge gold">PDF</span></div>
         </a>`).join('') || '<div class="empty card">مفيش كتب.</div>'}
     </div>
   `);
@@ -508,11 +509,30 @@ async function libraryView() {
 
 async function watchView(id) {
   paint('library', '<div class="loading">بنجهز الرابط…</div>');
+  let item = {};
+  try {
+    const { items } = await api('GET', '/api/library');
+    item = (items || []).find((m) => m.id === id) || {};
+  } catch { /* the link call below reports the real problem */ }
   let link;
   try {
     link = await api('POST', '/api/media/link', { media_id: id });
   } catch (err) {
-    return paint('library', `<div class="card center"><h2>مش قادر أفتح الملف</h2><p class="muted">${esc(err.message)}</p><a class="btn" href="#/library">المكتبة</a></div>`);
+    const needEnroll = err.status === 403 && item.subject_id;
+    paint('library', `
+      <div class="card center">
+        <h2>${needEnroll ? 'الملف ده جوه مادة لسه مشتركت فيها' : 'مش قادر أفتح الملف'}</h2>
+        <p class="muted">${esc(err.message)}</p>
+        ${needEnroll ? `<button class="btn" id="enroll-then-watch">اشترك في ${esc(item.subject_title || 'المادة')} وشغّل الملف</button>` : ''}
+        <p style="margin-top:14px"><a class="btn ghost sm" href="#/library">رجوع للمكتبة</a></p>
+      </div>`);
+    const eb = document.getElementById('enroll-then-watch');
+    if (eb) eb.onclick = async () => {
+      eb.disabled = true;
+      try { await api('POST', '/api/enroll', { subject_id: item.subject_id }); toast('تم الاشتراك'); watchView(id); }
+      catch (e2) { eb.disabled = false; toast(e2.message, true); }
+    };
+    return;
   }
   paint('library', `
     <div class="page-head"><div><div class="eyebrow">${link.kind === 'book' ? 'كتاب' : 'فيديو'}</div><h1>${esc(link.title)}</h1>
