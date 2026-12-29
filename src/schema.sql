@@ -5,6 +5,7 @@ CREATE TABLE IF NOT EXISTS users (
   name TEXT NOT NULL,
   username TEXT NOT NULL UNIQUE COLLATE NOCASE,
   phone TEXT,
+  avatar TEXT,
   role TEXT NOT NULL DEFAULT 'student' CHECK (role IN ('owner','student')),
   status TEXT NOT NULL DEFAULT 'active' CHECK (status IN ('active','disabled')),
   must_reset INTEGER NOT NULL DEFAULT 0,
