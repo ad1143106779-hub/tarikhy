@@ -552,6 +552,8 @@ async function subjectView(id) {
         }
         const holder = card.querySelector('.vbody');
         holder.innerHTML = `<video class="player" controls autoplay playsinline src="${esc(link.url)}"></video>`;
+        const hint = document.querySelector('.enroll-hint');
+        if (hint) hint.remove();
         const dl = card.querySelector('[data-dl]');
         if (dl) { dl.href = link.url; dl.hidden = false; }
       } catch (err) {
@@ -860,6 +862,15 @@ async function accountView() {
       </section>
 
       <section class="set-card">
+        <h3 class="set-t">الاتجاه البصري</h3>
+        <p class="muted tiny">كل اتجاه له شخصيته الكاملة؛ بيتحفظ على الجهاز.</p>
+        <div class="dir-row">
+          ${[['a', 'A · ورق أخضر'], ['b', 'B · نيلي عميق'], ['c', 'C · ضوء نهاري']].map(([k, label]) => `
+            <button type="button" class="dir-opt${(document.documentElement.dataset.dir || 'a') === k ? ' is-on' : ''}" data-dir-pick="${k}">${label}</button>`).join('')}
+        </div>
+      </section>
+
+      <section class="set-card">
         <h3 class="set-t">المظهر</h3>
         <button type="button" class="theme-btn" id="theme-toggle-set">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 3v2"/><path d="M12 19v2"/><path d="M5 12H3"/><path d="M21 12h-2"/></svg>
@@ -874,6 +885,16 @@ async function accountView() {
       </section>` : ''}
     </div>
   `);
+
+  app.querySelectorAll('[data-dir-pick]').forEach((btn) => {
+    btn.onclick = () => {
+      const k = btn.dataset.dirPick;
+      document.documentElement.dataset.dir = k;
+      try { localStorage.setItem('dir', k); } catch {}
+      app.querySelectorAll('[data-dir-pick]').forEach((b2) => b2.classList.toggle('is-on', b2 === btn));
+      toast('تم تغيير الاتجاه');
+    };
+  });
 
   const setThemeBtn = document.getElementById('theme-toggle-set');
   if (setThemeBtn) setThemeBtn.onclick = () => {
