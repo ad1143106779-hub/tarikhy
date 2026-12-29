@@ -126,6 +126,7 @@ function authView(mode = 'login') {
           <div class="field"><label for="phone">رقم الموبايل (اختياري)</label><input id="phone" name="phone" type="tel" autocomplete="tel"></div>` : ''}
           <div class="field"><label for="username">اسم المستخدم</label><input id="username" name="username" type="text" autocomplete="username" required placeholder="حروف إنجليزي أو أرقام"></div>
           <div class="field"><label for="password">كلمة السر</label><input id="password" name="password" type="password" autocomplete="${mode === 'signup' ? 'new-password' : 'current-password'}" required></div>
+          <div class="field" id="totp-field" hidden><label for="totp">كود المصادقة (6 أرقام) أو كود استرجاع</label><input id="totp" name="totp" type="text" inputmode="numeric" autocomplete="one-time-code" placeholder="123456"></div>
           <button class="btn" style="width:100%" type="submit">${mode === 'signup' ? 'أنشئ الحساب' : 'دخول'}</button>
         </form>
         <p class="muted tiny center" style="margin-top:14px">
@@ -143,6 +144,10 @@ function authView(mode = 'login') {
     e.preventDefault();
     const fd = new FormData(form);
     const body = { username: fd.get('username'), password: fd.get('password') };
+    const otp = String(fd.get('totp') || '').trim();
+    if (otp) {
+      if (/^\d{6}$/.test(otp)) body.totp = otp; else body.recovery = otp;
+    }
     if (mode === 'signup') {
       body.name = fd.get('name');
       body.phone = fd.get('phone') || undefined;
@@ -154,6 +159,10 @@ function authView(mode = 'login') {
       state.user = data.user;
       nav('#/');
     } catch (err) {
+      if (err.code === 'totp_required') {
+        const field = document.getElementById('totp-field');
+        if (field) { field.hidden = false; const input = document.getElementById('totp'); if (input) input.focus(); }
+      }
       document.getElementById('auth-error').innerHTML = `<div class="error-box">${esc(err.message)}</div>`;
       btn.disabled = false;
     }
