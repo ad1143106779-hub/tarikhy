@@ -71,7 +71,7 @@ export async function currentSession(env, req) {
   if (!token || token.length < 20) return null;
   const tokenHash = await sha256Hex(token);
   const row = await env.db.get(
-    `SELECT s.token_hash, s.expires_at, s.revoked_at, u.id AS user_id, u.name, u.username, u.role, u.status
+    `SELECT s.token_hash, s.expires_at, s.revoked_at, u.id AS user_id, u.name, u.username, u.role, u.status, u.avatar
        FROM sessions s JOIN users u ON u.id = s.user_id
       WHERE s.token_hash = ?`,
     [tokenHash],
@@ -84,7 +84,7 @@ export async function currentSession(env, req) {
   await env.db.run('UPDATE sessions SET last_seen_at = ? WHERE token_hash = ?', [nowISO(), tokenHash]);
   return {
     tokenHash,
-    user: { id: row.user_id, name: row.name, username: row.username, role: row.role },
+    user: { id: row.user_id, name: row.name, username: row.username, role: row.role, avatar: row.avatar || null },
     csrf: cookies[CSRF_COOKIE] || '',
   };
 }
