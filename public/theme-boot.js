@@ -5,6 +5,8 @@
     var theme = saved === 'light' || saved === 'dark' ? saved
       : (window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark');
     document.documentElement.dataset.theme = theme;
+    var dir = new URLSearchParams(location.search).get('dir') || localStorage.getItem('dir');
+    if (dir === 'a' || dir === 'b' || dir === 'c') document.documentElement.dataset.dir = dir;
   } catch (e) {
     document.documentElement.dataset.theme = 'dark';
   }
