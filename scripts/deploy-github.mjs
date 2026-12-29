@@ -67,10 +67,17 @@ walk(ROOT);
 let ok = 0;
 for (const rel of files) {
   const content = fs.readFileSync(path.join(ROOT, rel)).toString('base64');
-  const res = await gh('PUT', `/repos/${owner}/${repo}/contents/${encodeURIComponent(rel).replace(/%2F/g, '/')}`, {
-    message: `add ${rel}`,
+  const apiPath = `/repos/${owner}/${repo}/contents/${encodeURIComponent(rel).replace(/%2F/g, '/')}`;
+  let sha;
+  try {
+    const existing = await gh('GET', `${apiPath}?ref=main`);
+    if (existing.data && existing.data.sha) sha = existing.data.sha;
+  } catch { /* new file */ }
+  const res = await gh('PUT', apiPath, {
+    message: `update ${rel}`,
     content,
     branch: 'main',
+    ...(sha ? { sha } : {}),
   });
   if (res.status === 201 || res.status === 200) ok++;
   else console.log('skip', rel, res.status);
