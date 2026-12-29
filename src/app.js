@@ -46,6 +46,9 @@ export async function handle(req, env) {
     if (!session) return U.fail(401, 'auth', 'لازم تسجل دخول');
 
     if (path === '/api/me' && method === 'GET') return await me(ctx);
+    if (path === '/api/me/profile' && method === 'POST') return await updateProfile(ctx);
+    if (path === '/api/me/avatar' && method === 'POST') return await updateAvatar(ctx);
+    if (path === '/api/me/avatar' && method === 'DELETE') return await clearAvatar(ctx);
     if (path === '/api/auth/logout' && method === 'POST') return await logout(ctx);
     if (path === '/api/auth/password' && method === 'POST') return await changePassword(ctx);
 
@@ -190,6 +193,33 @@ async function me(ctx) {
     [session.user.id],
   );
   return U.json({ user: session.user, csrf: session.csrf, enrolled });
+}
+
+async function updateProfile(ctx) {
+  const body = await U.readJson(ctx.req);
+  const name = String(body.name == null ? '' : body.name).trim().replace(/\s+/g, ' ');
+  if (name.length < 3 || name.length > 60) throw bad('الاسم لازم يكون بين ٣ و٦٠ حرف');
+  await ctx.env.db.run('UPDATE users SET name = ? WHERE id = ?', [name, ctx.session.user.id]);
+  await audit(ctx, 'profile_update', 'user', ctx.session.user.id, { name });
+  return U.json({ ok: true, user: { ...ctx.session.user, name } });
+}
+
+async function updateAvatar(ctx) {
+  const body = await U.readJson(ctx.req);
+  const data = String(body.data || '');
+  const m = data.match(/^data:image\/(jpeg|png|webp);base64,([A-Za-z0-9+/=]+)$/);
+  if (!m) throw bad('الصورة لازم تكون JPEG أو PNG أو WebP');
+  const bytes = Math.floor((m[2].length * 3) / 4);
+  if (bytes > 180 * 1024) throw bad('الصورة كبيرة — خليها أصغر من ١٨٠ كيلوبايت');
+  await ctx.env.db.run('UPDATE users SET avatar = ? WHERE id = ?', [data, ctx.session.user.id]);
+  await audit(ctx, 'avatar_update', 'user', ctx.session.user.id, { bytes });
+  return U.json({ ok: true, avatar: data });
+}
+
+async function clearAvatar(ctx) {
+  await ctx.env.db.run('UPDATE users SET avatar = NULL WHERE id = ?', [ctx.session.user.id]);
+  await audit(ctx, 'avatar_clear', 'user', ctx.session.user.id, {});
+  return U.json({ ok: true });
 }
 
 async function changePassword(ctx) {
