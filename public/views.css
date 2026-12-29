@@ -1,0 +1,5546 @@
+/* ==========================================================================
+   منصة تاريخي — القشرة الجديدة (شريط جانبي + المواد + حسابي + تواصل)
+   ملف إضافي فوق style.css: مفيش فيه أي تعديل على أنماط الشاشات القديمة.
+   ========================================================================== */
+
+/* ---------- ٠. الخلفية: صفحة داكنة كاملة ---------- */
+body::before,
+body::after {
+    display: none;
+}
+
+/* مفيش أي صورة خلفية في أي صفحة، شاشة الدخول زي باقي المنصة على نفس السطح الداكن */
+
+/* ---------- ١. القشرة ---------- */
+.shell {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    min-height: 100vh;
+    min-height: 100dvh;
+}
+
+.main {
+    flex: 1 1 auto;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+}
+
+/* بره شاشات التطبيق (الدخول والامتحان): القشرة شفافة تمامًا ومش مؤثرة على التخطيط */
+body:not(.is-app) .shell,
+body:not(.is-app) .main {
+    display: block;
+    min-height: 0;
+}
+
+body.is-app .main {
+    min-height: 100vh;
+    min-height: 100dvh;
+}
+
+/* في وضع التطبيق بناخد مساحة الصفحة عشان التوقيع يقعد تحت */
+body.is-app .main .page {
+    flex: 1 1 auto;
+    min-height: 0;
+    padding: 30px 34px 40px;
+}
+
+/* ---------- ٢. الشريط الجانبي ---------- */
+.side {
+    position: sticky;
+    top: 0;
+    align-self: flex-start;
+    flex: 0 0 236px;
+    height: 100vh;
+    height: 100dvh;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    padding: 24px 16px 18px;
+    border-inline-end: 1px solid var(--line);
+    background: linear-gradient(180deg, rgba(24, 18, 14, 0.985), rgba(13, 9, 7, 0.985));
+    -webkit-backdrop-filter: blur(8px);
+    backdrop-filter: blur(8px);
+}
+
+.brand {
+    font-family: var(--font-display);
+    font-size: 18px;
+    font-weight: 700;
+    line-height: 1.4;
+    padding: 0 10px 18px;
+    color: var(--text);
+}
+
+.nav {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.nav a,
+.nav button {
+    display: flex;
+    align-items: center;
+    gap: 11px;
+    width: 100%;
+    padding: 11px 12px;
+    border: 0;
+    border-radius: 12px;
+    background: none;
+    color: var(--text-2);
+    font: inherit;
+    font-family: var(--font-body);
+    font-size: 14.5px;
+    font-weight: 500;
+    text-align: right;
+    text-decoration: none;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+    transition: background-color var(--speed) var(--ease), color var(--speed) var(--ease),
+        box-shadow var(--speed) var(--ease);
+}
+
+.nav a svg,
+.nav button svg {
+    flex: 0 0 auto;
+    opacity: 0.85;
+}
+
+.nav a:hover,
+.nav button:hover {
+    background: var(--surface-2);
+    color: var(--text);
+}
+
+.nav .is-on,
+.nav .is-on:hover {
+    background: var(--accent-soft);
+    color: var(--text);
+    box-shadow: inset 0 0 0 1px var(--accent-line);
+}
+
+.nav .is-on svg {
+    color: var(--accent);
+    opacity: 1;
+}
+
+.side-foot {
+    margin-top: auto;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 14px 10px 0;
+    border-top: 1px solid var(--line);
+}
+
+.side-foot img {
+    width: 34px;
+    height: 34px;
+    border-radius: 999px;
+    object-fit: cover;
+    border: 1px solid var(--line-2);
+}
+
+.side-foot .nm {
+    font-size: 13.5px;
+    font-weight: 600;
+    line-height: 1.25;
+    color: var(--text);
+}
+
+.side-foot .nm small {
+    display: block;
+    margin-top: 2px;
+    color: var(--text-3);
+    font-size: 11.5px;
+    font-weight: 500;
+}
+
+.side > .logout {
+    margin-top: 10px;
+}
+
+/* ---------- ٣. شريط الموبايل والدرج ---------- */
+.topbar {
+    display: none;
+    align-items: center;
+    gap: 12px;
+    padding: 12px 14px;
+    background: rgba(16, 11, 9, 0.97);
+    border-bottom: 1px solid var(--line);
+    position: sticky;
+    top: 0;
+    z-index: 20;
+}
+
+.topbar .brand {
+    padding: 0;
+    font-size: 16px;
+}
+
+/* أزرار الأيقونات (القائمة والإشعارات): كانت بحدّ ١٥٪ وسط ٤٪ وأيقونة
+   ٧٥٪، فكانت بتدوب في الخلفية الغامقة. بقت بحدّ أوضح وسطح ظاهر وأيقونة
+   بكامل قوتها، ومقاسها ٤٤px عشان اللمس، ومعاها هوفر وضغط وتركيز واضحين. */
+.topbar .menu,
+.masthead .menu {
+    margin-inline-start: auto;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 44px;
+    height: 44px;
+    border-radius: 11px;
+    border: 1px solid rgba(244, 236, 227, 0.34);
+    background: rgba(255, 255, 255, 0.09);
+    color: var(--text);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06);
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+    transition: background-color var(--speed) var(--ease), color var(--speed) var(--ease),
+        border-color var(--speed) var(--ease);
+}
+
+.topbar .menu:hover,
+.masthead .menu:hover {
+    background: rgba(255, 255, 255, 0.14);
+    border-color: var(--accent-line);
+    color: var(--text);
+}
+
+.topbar .menu:active,
+.masthead .menu:active {
+    background: rgba(255, 255, 255, 0.18);
+}
+
+/* حلقة التركيز بتاخد نفس حواف الزرار بدل ما تتقصّع لـ ٤px */
+.topbar .menu:focus-visible,
+.masthead .menu:focus-visible {
+    border-radius: 11px;
+}
+
+.scrim {
+    position: fixed;
+    inset: 0;
+    z-index: 40;
+    background: rgba(4, 3, 2, 0.6);
+    -webkit-backdrop-filter: blur(3px);
+    backdrop-filter: blur(3px);
+    opacity: 0;
+    pointer-events: none;
+    /* القفل: التعتيم بيرجع أسرع من الفتح */
+    transition: opacity var(--dur-2) var(--e-in);
+}
+
+/* الشفافية بتفضل في الـ DOM عشان التلاشي يشتغل، ومش بتاخد لمس وهي مقفولة */
+.scrim[hidden] {
+    display: block;
+    opacity: 0;
+    pointer-events: none;
+}
+
+.scrim:not([hidden]) {
+    opacity: 1;
+    pointer-events: auto;
+    /* الفتح: بنفس مدة الدرج بالظبط، مش فجأة */
+    transition: opacity var(--dur-3) var(--e-out);
+}
+
+/* الدرج: ارتفاع الشاشة كله، والبروفايل والخروج في الآخر */
+.drawer {
+    position: fixed;
+    top: 0;
+    inset-inline-start: 0;
+    z-index: 41;
+    width: 250px;
+    max-width: 82vw;
+    height: 100vh;
+    height: 100dvh;
+    max-height: 100dvh;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    padding: 20px 14px calc(16px + env(safe-area-inset-bottom));
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    background: linear-gradient(180deg, rgba(26, 19, 15, 0.995), rgba(12, 8, 6, 0.995));
+    border-inline-end: 1px solid var(--line-2);
+    box-shadow: -20px 0 50px rgba(0, 0, 0, 0.6);
+    transform: translateX(100%);
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+    will-change: transform, opacity;
+    /* القفل: أسرع من الفتح وبيرجع بنفس المسار، والاختفاء بعد ما الحركة تخلص
+       بالظبط عشان مفيش حاجة تفضل معلّقة لو اتفتح تاني بسرعة. */
+    transition: transform var(--dur-2) var(--e-in), opacity var(--dur-2) var(--e-in), visibility 0s linear var(--dur-2);
+}
+
+.drawer.is-open {
+    transform: translateX(0);
+    opacity: 1;
+    visibility: visible;
+    pointer-events: auto;
+    /* الفتح: انزلاق سريع بيهدى في الآخر مع تلاشي خفيف، والتعتيم معاه خطوة بخطوة */
+    transition: transform var(--dur-3) var(--e-out), opacity var(--dur-3) var(--e-out), visibility 0s;
+}
+
+/* حركة دخول الصفحة والتاب: ميل بسيط مع تلاشي، مش تبديل فجائي */
+@keyframes pageIn {
+    from {
+        opacity: 0;
+        transform: translateY(4px);
+    }
+    to {
+        opacity: 1;
+        transform: none;
+    }
+}
+
+.main .page {
+    animation: pageIn var(--dur-2) var(--e-out) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .drawer,
+    .scrim {
+        transition: none !important;
+    }
+    .main .page {
+        animation: none !important;
+    }
+}
+
+.drawer .brand {
+    padding: 0 8px 14px;
+    font-size: 16px;
+}
+
+.drawer .who {
+    margin-top: auto;
+    padding: 14px 10px 0;
+    border-top: 1px solid var(--line);
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.drawer .who img {
+    width: 38px;
+    height: 38px;
+    border-radius: 999px;
+    object-fit: cover;
+    border: 1px solid var(--line-2);
+}
+
+.drawer .who .nm {
+    font-size: 13.5px;
+    font-weight: 600;
+    line-height: 1.25;
+    color: var(--text);
+}
+
+.drawer .who .nm small {
+    display: block;
+    margin-top: 2px;
+    color: var(--text-3);
+    font-size: 11px;
+    font-weight: 500;
+}
+
+/* زرار الخروج: صف واضح بالكلمة، في الدرج والشريط */
+.logout {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 9px;
+    width: 100%;
+    margin-top: 10px;
+    padding: 11px 12px;
+    border: 0;
+    border-radius: 11px;
+    background: var(--danger-soft);
+    box-shadow: inset 0 0 0 1px var(--danger-line);
+    color: var(--danger);
+    font: inherit;
+    font-family: var(--font-body);
+    font-size: 13.5px;
+    font-weight: 600;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+    transition: background-color var(--speed) var(--ease), color var(--speed) var(--ease);
+}
+
+.logout:hover {
+    background: rgba(239, 141, 146, 0.2);
+}
+
+.logout svg {
+    flex: 0 0 auto;
+}
+
+/* ---------- ٤. مساحة العرض ---------- */
+body.is-app .masthead {
+    display: none;
+}
+
+body.is-app .frame {
+    padding: 0;
+    max-width: 860px;
+    margin: 0 auto;
+    width: 100%;
+}
+
+body.is-app #app.card {
+    max-width: 860px !important;
+    margin: 0 auto;
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    background: none;
+    box-shadow: none;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    animation: none;
+}
+
+body.is-app .page-footer {
+    padding-bottom: 4px;
+}
+
+.view {
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+}
+
+.h {
+    margin: 0 0 16px;
+    color: var(--text);
+    font-family: var(--font-display);
+    font-size: 17px;
+    font-weight: 700;
+}
+
+/* عنوان المواد + علامة البحث في آخر السطر */
+.view-mat .h-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin: 0 0 16px;
+}
+
+.view-mat .h-row .h {
+    margin: 0;
+}
+
+/* علامة البحث: نفس علاج أزرار القائمة والإشعارات — حدّ وسطح ظاهرين،
+   أيقونة بكامل قوتها، ومساحة لمس ٤٤px من غير ما ارتفاع السطر يتغير. */
+.view-mat .mat-mag {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 44px;
+    height: 44px;
+    margin: -5px 0;
+    flex: 0 0 auto;
+    padding: 0;
+    border: 1px solid rgba(244, 236, 227, 0.34);
+    border-radius: 10px;
+    background: rgba(255, 255, 255, 0.09);
+    color: var(--text);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06);
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+    transition: color var(--dur-1) var(--e-out), border-color var(--dur-1) var(--e-out), background-color var(--dur-1) var(--e-out);
+}
+
+.view-mat .mat-mag:focus-visible {
+    border-radius: 10px;
+}
+
+.view-mat .mat-mag:hover,
+.view-mat .mat-mag.is-on {
+    color: var(--accent);
+    border-color: rgba(126, 201, 178, 0.55);
+    background: rgba(126, 201, 178, 0.1);
+}
+
+/* خانة البحث: في مكانها في التخطيط، والقايمة فوق المحتوى تحتها */
+.view-mat .mat-search {
+    position: relative;
+    margin: -4px 0 12px;
+}
+
+.view-mat .mat-q {
+    display: block;
+    width: 100%;
+    padding: 10px 13px;
+    border: 1px solid var(--line-2);
+    border-radius: 12px;
+    background: var(--surface-flat);
+    color: var(--text);
+    font-family: inherit;
+    font-size: 14px;
+    line-height: 1.6;
+    -webkit-appearance: none;
+    appearance: none;
+}
+
+.view-mat .mat-q:focus {
+    outline: none;
+    border-color: rgba(126, 201, 178, 0.5);
+}
+
+.view-mat .mat-sug {
+    animation: sugIn var(--dur-2) var(--e-out) both;
+    position: absolute;
+    top: calc(100% + 6px);
+    right: 0;
+    left: 0;
+    z-index: 6;
+    max-height: 240px;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    padding: 6px;
+    border: 1px solid var(--line-2);
+    border-radius: 14px;
+    background: #1b1511;
+    box-shadow: 0 18px 40px rgba(0, 0, 0, 0.55);
+}
+
+/* الكيبورد بيفضل مفتوح: بنقيس على المساحة الظاهرة فعلًا لو المتصفح بيدعمها */
+@supports (height: 1dvh) {
+    .view-mat .mat-sug {
+        max-height: min(44dvh, 240px);
+    }
+}
+
+.view-mat .mat-sug-row {
+    display: block;
+    width: 100%;
+    padding: 11px 12px;
+    border: 0;
+    border-radius: 10px;
+    background: none;
+    color: var(--text);
+    font-family: inherit;
+    font-size: 14px;
+    text-align: start;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+}
+
+.view-mat .mat-sug-row:hover,
+.view-mat .mat-sug-row:active {
+    background: rgba(126, 201, 178, 0.12);
+}
+
+.view-mat .mat-sug .mat-none {
+    margin: 0;
+    padding: 11px 12px;
+    color: var(--text-3);
+    font-size: 13px;
+}
+
+.view-mat .mat-sug .is-hid {
+    display: none !important;
+}
+
+/* تقدّم الطالب على كارت المادة + علامة «كمّل من هنا» في صف الامتحان */
+.view-mat .row .prog {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-top: 7px;
+}
+
+.view-mat .row .prog-bar {
+    position: relative;
+    flex: 1 1 auto;
+    max-width: 120px;
+    height: 4px;
+    border-radius: 999px;
+    background: rgba(244, 236, 227, 0.1);
+    overflow: hidden;
+}
+
+.view-mat .row .prog-bar i {
+    display: block;
+    height: 100%;
+    border-radius: 999px;
+    background: var(--accent);
+    opacity: 0.75;
+}
+
+.view-mat .row .prog-t {
+    flex: 0 0 auto;
+    color: var(--text-3);
+    font-size: 11.5px;
+    line-height: 1;
+}
+
+.view-mat .row .done-all {
+    display: block;
+    margin-top: 6px;
+    color: var(--accent);
+    font-size: 11.5px;
+}
+
+.view-subj .exrow.is-next {
+    border-color: rgba(126, 201, 178, 0.45);
+    background: rgba(126, 201, 178, 0.07);
+}
+
+.view-subj .exrow .nx {
+    display: inline-block;
+    margin-top: 5px;
+    color: var(--accent);
+    font-size: 11.5px;
+    font-weight: 700;
+}
+
+.view-subj .exrow.is-done .num {
+    opacity: 0.85;
+}
+
+/* ---------- ٥. المواد ---------- */
+.view-mat .row {
+    position: relative;
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 15px 16px;
+    margin-bottom: 10px;
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    background: var(--surface-flat);
+}
+
+.view-mat .row .txt {
+    min-width: 0;
+    display: block;
+}
+
+.view-mat .row .nm {
+    display: block;
+    font-size: 15.5px;
+    font-weight: 600;
+    line-height: 1.5;
+    color: var(--text);
+}
+
+.view-mat .row .meta {
+    display: block;
+    margin-top: 3px;
+    color: var(--text-3);
+    font-size: 12px;
+    font-weight: 400;
+    line-height: 1.6;
+}
+
+.view-mat .row .go {
+    margin-inline-start: auto;
+    flex: 0 0 auto;
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    min-height: 36px;
+    padding: 7px 16px;
+    border: 1px solid var(--accent);
+    border-radius: 999px;
+    background: var(--accent);
+    color: var(--accent-ink);
+    font: inherit;
+    font-family: var(--font-body);
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+    transition: background-color var(--speed) var(--ease), border-color var(--speed) var(--ease);
+}
+
+.view-mat .row .go:hover {
+    background: var(--accent-strong);
+    border-color: var(--accent-strong);
+}
+
+.view-mat .row .go.ghost {
+    background: transparent;
+    border-color: var(--line-2);
+    color: var(--text-2);
+    font-weight: 600;
+}
+
+.view-mat .row .go.ghost:hover {
+    background: var(--surface-3);
+    border-color: var(--surface-4);
+    color: var(--text);
+}
+
+/* ---------- ٦. حسابي ---------- */
+.view-account .me {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 12px;
+    padding: 26px 18px 22px;
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    background: var(--surface-flat);
+    text-align: center;
+}
+
+.view-account .avwrap {
+    position: relative;
+    display: inline-block;
+}
+
+.view-account .av {
+    width: 84px;
+    height: 84px;
+    padding: 3px;
+    border-radius: 999px;
+    background: linear-gradient(150deg, rgba(126, 201, 178, 0.65), rgba(126, 201, 178, 0.1));
+}
+
+.view-account .av img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    border-radius: 999px;
+    object-fit: cover;
+    background: var(--surface-3);
+}
+
+.view-account .cam {
+    position: absolute;
+    bottom: -2px;
+    inset-inline-start: -2px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 30px;
+    height: 30px;
+    padding: 0;
+    border: 2px solid #1d1613;
+    border-radius: 999px;
+    background: var(--accent);
+    color: var(--accent-ink);
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+}
+
+.view-account .nmrow {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.view-account .nm {
+    font-family: var(--font-display);
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--text);
+}
+
+.mailbtn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 36px;
+    height: 36px;
+    border: 1px solid var(--accent);
+    border-radius: 999px;
+    background: var(--accent);
+    color: var(--accent-ink);
+    text-decoration: none;
+}
+
+.mailbtn:hover {
+    background: var(--accent-strong);
+    border-color: var(--accent-strong);
+}
+
+.changephoto {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 7px 14px;
+    border: 1px solid var(--line-2);
+    border-radius: 999px;
+    background: var(--surface-3);
+    color: var(--text-2);
+    font: inherit;
+    font-family: var(--font-body);
+    font-size: 12.5px;
+    font-weight: 600;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+}
+
+.changephoto:hover {
+    background: var(--surface-4);
+    color: var(--text);
+}
+
+/* صف أزرار الصورة: تغيير + حذف، وسؤال الحذف في نفس المكان */
+.photo-actions {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.photo-actions .changephoto.is-del {
+    border-color: rgba(214, 116, 106, 0.42);
+    color: #e2a49c;
+}
+
+.photo-actions .changephoto.is-del:hover {
+    background: rgba(214, 116, 106, 0.14);
+    color: #f0b9b2;
+}
+
+.photo-ask {
+    font-size: 12.5px;
+    font-weight: 600;
+    color: var(--text-2);
+}
+
+.view-account .stats {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+    margin: 14px 0 22px;
+}
+
+.view-account .stat {
+    display: block;
+    padding: 14px 12px;
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    background: var(--surface-flat);
+    text-align: center;
+}
+
+.view-account .stat b {
+    display: block;
+    font-family: var(--font-display);
+    font-size: 20px;
+    font-weight: 700;
+    line-height: 1.4;
+    color: var(--text);
+}
+
+.view-account .stat span {
+    font-size: 11.5px;
+    color: var(--text-3);
+}
+
+.subj {
+    margin-bottom: 10px;
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    background: var(--surface-flat);
+    overflow: hidden;
+}
+
+.subj-h {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 13px 16px;
+    cursor: pointer;
+    list-style: none;
+    -webkit-user-select: none;
+    user-select: none;
+}
+
+.subj-h::-webkit-details-marker {
+    display: none;
+}
+
+.subj-h:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: -2px;
+}
+
+.subj[open] > .subj-h {
+    border-bottom: 1px solid var(--line);
+}
+
+.subj .chev {
+    flex: 0 0 auto;
+    margin-inline-start: 2px;
+    color: var(--text-3);
+    transition: transform var(--dur-2) var(--e-out);
+}
+
+.subj[open] .chev {
+    transform: rotate(180deg);
+}
+
+.subj-h .t {
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--text);
+}
+
+.subj-h .p {
+    margin-inline-start: auto;
+    color: var(--accent);
+    font-size: 12.5px;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+.ex {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 11px 16px;
+    border-bottom: 1px solid var(--line);
+    font-size: 13.5px;
+}
+
+.ex:last-child {
+    border-bottom: 0;
+}
+
+.ex .t {
+    min-width: 0;
+    color: var(--text-2);
+    line-height: 1.5;
+    overflow-wrap: break-word;
+}
+
+.ex .s {
+    margin-inline-start: auto;
+    flex: 0 0 auto;
+    display: inline-block;
+    padding: 3px 10px;
+    border-radius: 999px;
+    background: var(--accent-soft);
+    color: var(--accent-strong);
+    font-size: 12px;
+    font-weight: 700;
+    direction: ltr;
+}
+
+.ex .s.low {
+    background: var(--danger-soft);
+    color: var(--danger);
+}
+
+.ex .s.none {
+    background: var(--surface-3);
+    color: var(--text-3);
+    font-weight: 600;
+}
+
+/* ---------- ٦ب. جوه المادة: تابات ---------- */
+.view-subj .user {
+    margin-bottom: 16px;
+    flex-wrap: nowrap;
+}
+
+.view-subj .user-name {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+/* رجوع للمواد: على نفس سطر العنوان في الناحية التانية، بلون النعناع ومساحة لمس ٤٤ */
+.view-subj .user .back-link {
+    flex: 0 0 auto;
+    gap: 5px;
+    min-height: 44px;
+    padding: 4px 6px;
+    border: 0;
+    background: none;
+    color: var(--accent);
+    font-size: 14px;
+    font-weight: 700;
+    transition: color var(--dur-1) var(--e-out), background-color var(--dur-1) var(--e-out), transform var(--dur-1) var(--e-out);
+}
+
+.view-subj .user .back-link:hover {
+    background: none;
+    border: 0;
+    color: var(--accent-strong);
+}
+
+.view-subj .user .back-link:active {
+    color: var(--accent-strong);
+    transform: scale(0.99);
+    transition: transform var(--dur-1) var(--e-out), color var(--dur-1) var(--e-out);
+}
+
+.view-subj .user .back-link svg {
+    flex: 0 0 auto;
+    opacity: 0.9;
+}
+
+.seg {
+    display: flex;
+    gap: 6px;
+    max-width: 520px;
+    padding: 6px;
+    margin: 0 0 18px;
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    background: var(--surface-2);
+}
+
+.seg-btn {
+    flex: 1 1 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    padding: 11px 8px;
+    border: 0;
+    border-radius: 10px;
+    background: none;
+    color: var(--text-2);
+    font: inherit;
+    font-family: var(--font-body);
+    font-size: 13.5px;
+    font-weight: 600;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+    transition: background-color var(--speed) var(--ease), color var(--speed) var(--ease);
+}
+
+.seg-btn:hover {
+    background: var(--surface-3);
+    color: var(--text);
+}
+
+.seg-btn.is-on,
+.seg-btn.is-on:hover {
+    background: var(--accent);
+    color: var(--accent-ink);
+}
+
+.seg-btn .n {
+    font-size: 11.5px;
+    opacity: 0.75;
+}
+
+.exrow {
+    display: flex;
+    align-items: center;
+    gap: 13px;
+    width: 100%;
+    padding: 14px 16px;
+    margin-bottom: 9px;
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    background: var(--surface-flat);
+    color: var(--text);
+    font: inherit;
+    font-family: var(--font-body);
+    text-align: right;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+    transition: background-color var(--speed) var(--ease), border-color var(--speed) var(--ease);
+}
+
+.exrow:hover {
+    background: var(--surface-3);
+    border-color: var(--line-2);
+}
+
+.exrow .num {
+    flex: 0 0 auto;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 34px;
+    height: 34px;
+    border-radius: 10px;
+    background: var(--accent-soft);
+    color: var(--accent-strong);
+    font-size: 13px;
+    font-weight: 700;
+}
+
+.exrow .b {
+    flex: 1 1 auto;
+    min-width: 0;
+}
+
+.exrow .t {
+    display: block;
+    font-size: 14.5px;
+    font-weight: 600;
+    line-height: 1.5;
+    overflow-wrap: break-word;
+}
+
+.exrow .s {
+    display: block;
+    margin-top: 2px;
+    color: var(--text-3);
+    font-size: 12px;
+    line-height: 1.5;
+}
+
+.exrow .sc {
+    flex: 0 0 auto;
+    padding: 4px 10px;
+    border-radius: 999px;
+    background: var(--accent-soft);
+    color: var(--accent-strong);
+    font-size: 12px;
+    font-weight: 700;
+    direction: ltr;
+}
+
+.exrow .sc.low {
+    background: var(--danger-soft);
+    color: var(--danger);
+}
+
+.exrow .sc.new {
+    background: var(--surface-3);
+    color: var(--text-3);
+    font-weight: 600;
+    direction: rtl;
+}
+
+/* ---------- ٧. تواصل مع المطور ---------- */
+.view-cn .me {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 14px;
+    padding: 34px 18px 30px;
+    border: 1px solid transparent;
+    border-radius: 16px;
+    background:
+        linear-gradient(var(--surface-flat), var(--surface-flat)) padding-box,
+        linear-gradient(155deg, rgba(126, 201, 178, 0.55), rgba(126, 201, 178, 0.1) 46%, rgba(126, 201, 178, 0.34)) border-box;
+    box-shadow:
+        0 0 0 1px rgba(126, 201, 178, 0.06),
+        0 14px 34px -26px rgba(126, 201, 178, 0.55);
+    text-align: center;
+    transition:
+        transform var(--speed) var(--ease),
+        box-shadow var(--speed) var(--ease);
+}
+
+/* نقش هندسي خفيف جوه الكارت، نفس النعناع، بيتلاشى عند النص */
+.view-cn .me::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    background-image:
+        repeating-linear-gradient(45deg, rgba(126, 201, 178, 0.16) 0 1px, transparent 1px 16px),
+        repeating-linear-gradient(-45deg, rgba(126, 201, 178, 0.16) 0 1px, transparent 1px 16px);
+    -webkit-mask-image: radial-gradient(125% 105% at 50% 0%, #000 16%, transparent 76%);
+    mask-image: radial-gradient(125% 105% at 50% 0%, #000 16%, transparent 76%);
+    opacity: 0.5;
+    transition: opacity var(--speed) var(--ease);
+}
+
+@media (hover: hover) {
+    .view-cn .me:hover {
+        transform: translateY(-2px);
+        box-shadow:
+            0 0 0 1px rgba(126, 201, 178, 0.14),
+            0 20px 40px -24px rgba(126, 201, 178, 0.8);
+    }
+
+    .view-cn .me:hover::before {
+        opacity: 0.8;
+    }
+}
+
+.view-cn .me:active {
+    transform: translateY(0) scale(0.995);
+    transition-duration: var(--dur-1);
+}
+
+.view-cn .av {
+    width: 96px;
+    height: 96px;
+    padding: 3px;
+    border-radius: 999px;
+    background: linear-gradient(150deg, rgba(126, 201, 178, 0.65), rgba(126, 201, 178, 0.1));
+}
+
+.view-cn .av img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    border-radius: 999px;
+    object-fit: cover;
+}
+
+
+/* صورة المطوّر: الكاميرا بتقعد على حد الصورة زي كاميرا حسابي بالظبط */
+.view-cn .avwrap {
+    position: relative;
+    display: inline-block;
+    line-height: 0;
+}
+
+.view-cn .dev-cam {
+    position: absolute;
+    bottom: -2px;
+    inset-inline-start: -2px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 30px;
+    height: 30px;
+    padding: 0;
+    border: 2px solid #1d1613;
+    border-radius: 999px;
+    background: var(--accent);
+    color: var(--accent-ink);
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+}
+
+.view-cn .nmrow {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+
+.view-cn .nm {
+    font-family: var(--font-body);
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--text);
+    direction: ltr;
+}
+
+.view-cn .mailbtn {
+    width: 40px;
+    height: 40px;
+}
+
+.h.is-sub {
+    margin: 22px 0 10px;
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--text-3);
+}
+
+.view-cn .av.is-empty {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: linear-gradient(150deg, rgba(126, 201, 178, 0.32), rgba(126, 201, 178, 0.06));
+}
+
+.view-cn .av.is-empty .av-in {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    height: 100%;
+    border-radius: 999px;
+    background: var(--surface-3);
+    color: var(--text-3);
+}
+
+.view-cn .me.is-editor {
+    padding: 26px 18px 24px;
+    gap: 10px;
+}
+
+.view-cn .me.is-editor .nm {
+    direction: rtl;
+}
+
+.mailbtn.is-off,
+.mailbtn.is-off:hover {
+    background: var(--surface-3);
+    border-color: var(--line-2);
+    color: var(--text-3);
+    cursor: default;
+}
+
+.view-cn .tag {
+    color: var(--text-3);
+    font-size: 13px;
+    line-height: 1.8;
+}
+
+/* الدور في شارة صغيرة، والكارت بيقفل كأنه بادج */
+.view-cn .tag.is-role {
+    display: inline-flex;
+    align-items: center;
+    padding: 3px 12px;
+    border: 1px solid rgba(126, 201, 178, 0.34);
+    border-radius: 999px;
+    background: rgba(126, 201, 178, 0.09);
+    color: var(--accent-strong);
+    font-size: 11.5px;
+    line-height: 1.75;
+}
+
+.view-cn .tag-note {
+    margin-top: -6px;
+    color: var(--text-3);
+    font-size: 12.5px;
+    line-height: 1.8;
+}
+
+/* ---------- ٧ب. شاشة الدخول على الموبايل من غير فراغ الهيرو ---------- */
+@media (max-width: 899px) {
+    body:has(.body-auth) .masthead {
+        min-height: 0;
+        padding-bottom: 16px;
+    }
+}
+
+/* ---------- ٨. الشاشات الأصغر ---------- */
+@media (max-width: 899px) {
+    .side {
+        display: none;
+    }
+
+    .topbar {
+        display: flex;
+    }
+
+    body.is-app .main .page {
+        padding: 18px 16px 28px;
+    }
+
+    .view-mat .row {
+        padding: 13px 14px;
+        gap: 10px;
+    }
+
+    .view-mat .row .nm {
+        font-size: 14.5px;
+    }
+
+    .view-account .stat b {
+        font-size: 18px;
+    }
+
+    .subj-h {
+        padding: 12px 14px;
+    }
+
+    .seg {
+        max-width: none;
+    }
+
+    .seg-btn {
+        padding: 10px 6px;
+        font-size: 13px;
+    }
+
+    .exrow {
+        padding: 12px 14px;
+        gap: 11px;
+    }
+
+    .exrow .t {
+        font-size: 14px;
+    }
+
+    .ex {
+        padding: 10px 14px;
+        font-size: 13px;
+    }
+}
+
+@media (max-width: 380px) {
+    .view-account .stat b {
+        font-size: 16px;
+    }
+
+    .view-account .stat span {
+        font-size: 11px;
+    }
+
+    .view-mat .row .go {
+        padding: 7px 12px;
+        font-size: 12.5px;
+    }
+}
+
+/* ---------- ٩. إظهار وإخفاء القشرة ---------- */
+.side {
+    display: none;
+}
+
+body.is-app .side {
+    display: flex;
+}
+
+.topbar {
+    display: none;
+}
+
+body.is-app .topbar {
+    display: flex;
+}
+
+@media (min-width: 900px) {
+    body.is-app .topbar {
+        display: none;
+    }
+}
+
+@media (max-width: 899px) {
+    body.is-app .side {
+        display: none;
+    }
+}
+
+/* التوقيع: بنسيبه زي ما هو في style.css بالظبط (سطرين) */
+
+/* لينك دخول كمطور: هادي تحت كارت الدخول */
+.body-auth .dev-login {
+    display: block;
+    margin: 16px auto 0;
+    padding: 6px 4px;
+    border: 0;
+    background: none;
+    font-family: inherit;
+    font-size: 12px;
+    color: var(--text-3);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+    text-decoration-thickness: 1px;
+    cursor: pointer;
+}
+
+.body-auth .dev-login:hover {
+    color: var(--text-2);
+}
+
+/* ---------- زخرفة كارت الدخول ----------
+   نفس لغة كروت المطورين: حد نعناعي رفيع، توهج هادي، ولمسة هندسية
+   في الركن. مفيش أي حاجة بتتزح: الحد لونه شفاف والتوهج ظل، والزخرفة
+   عنصر مطلق واقف ورا المحتوى. */
+
+.card:has(.body-auth) {
+    position: relative;
+    overflow: hidden;
+    border-color: transparent;
+    background-image:
+        linear-gradient(180deg, rgba(255, 255, 255, 0.055) 0%, rgba(255, 255, 255, 0.012) 26%, rgba(0, 0, 0, 0.16) 100%) padding-box,
+        linear-gradient(155deg, rgba(126, 201, 178, 0.62), rgba(126, 201, 178, 0.09) 46%, rgba(126, 201, 178, 0.36)) border-box;
+    box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.07),
+        0 0 0 1px rgba(126, 201, 178, 0.05),
+        0 30px 70px -46px rgba(126, 201, 178, 0.75),
+        var(--shadow-3);
+}
+
+.card:has(.body-auth)::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    pointer-events: none;
+    background:
+        radial-gradient(150px 150px at 100% 0%, rgba(126, 201, 178, 0.13), transparent 70%),
+        radial-gradient(190px 190px at 0% 100%, rgba(126, 201, 178, 0.07), transparent 72%);
+}
+
+.card:has(.body-auth)::after {
+    content: '';
+    position: absolute;
+    top: 18px;
+    left: 18px;
+    width: 26px;
+    height: 26px;
+    border: 1px solid rgba(126, 201, 178, 0.34);
+    border-radius: 8px;
+    background: radial-gradient(circle at 50% 50%, rgba(126, 201, 178, 0.4) 0 1.6px, transparent 2.4px);
+    transform: rotate(45deg);
+    opacity: 0.72;
+    pointer-events: none;
+}
+
+.card:has(.body-auth) > * {
+    position: relative;
+    z-index: 1;
+}
+
+/* ---------- زخرفة كارت الاسم والصورة في حسابي ----------
+   نفس لغة كارت الدخول بالظبط: حد نعناعي متدرّج، توهج هادي، ولمسة
+   هندسية في الركن. نفس القيم، مصغّرة شوية عشان الكارت أصغر. */
+
+.view-account .me {
+    position: relative;
+    overflow: hidden;
+    border-color: transparent;
+    background-image:
+        linear-gradient(180deg, rgba(255, 255, 255, 0.05) 0%, rgba(255, 255, 255, 0.012) 30%, rgba(0, 0, 0, 0.14) 100%) padding-box,
+        linear-gradient(155deg, rgba(126, 201, 178, 0.58), rgba(126, 201, 178, 0.09) 48%, rgba(126, 201, 178, 0.34)) border-box;
+    box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.06),
+        0 0 0 1px rgba(126, 201, 178, 0.045),
+        0 24px 56px -40px rgba(126, 201, 178, 0.7),
+        var(--shadow-3);
+}
+
+.view-account .me::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    pointer-events: none;
+    background:
+        radial-gradient(140px 140px at 100% 0%, rgba(126, 201, 178, 0.12), transparent 70%),
+        radial-gradient(170px 170px at 0% 100%, rgba(126, 201, 178, 0.06), transparent 72%);
+}
+
+.view-account .me::after {
+    content: '';
+    position: absolute;
+    top: 14px;
+    left: 14px;
+    width: 24px;
+    height: 24px;
+    border: 1px solid rgba(126, 201, 178, 0.32);
+    border-radius: 8px;
+    background: radial-gradient(circle at 50% 50%, rgba(126, 201, 178, 0.38) 0 1.5px, transparent 2.3px);
+    transform: rotate(45deg);
+    opacity: 0.7;
+    pointer-events: none;
+}
+
+.view-account .me > * {
+    position: relative;
+    z-index: 1;
+}
+
+/* ---------- فاصل بين اسم المنصة وعنوان المحاضرة ---------- */
+.lec-div {
+    position: relative;
+    height: 1px;
+    margin: 4px 0 20px;
+    background: linear-gradient(to right,
+        rgba(126, 201, 178, 0) 0%,
+        rgba(126, 201, 178, 0.42) 22%,
+        rgba(126, 201, 178, 0.62) 50%,
+        rgba(126, 201, 178, 0.42) 78%,
+        rgba(126, 201, 178, 0) 100%);
+}
+
+.lec-div-gem {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 9px;
+    height: 9px;
+    margin: 0;
+    border: 1px solid rgba(126, 201, 178, 0.55);
+    border-radius: 2px;
+    background: radial-gradient(circle at 50% 50%, rgba(126, 201, 178, 0.5) 0 1.1px, transparent 1.8px);
+    transform: translate(-50%, -50%) rotate(45deg);
+}
+
+/* ---------- زخرفة الدرج الجانبي ----------
+   نفس لغة كارت الدخول وكارت حسابي: حد نعناعي رفيع على حرف الدرج، توهج
+   هادي بره، ومعيّن صغير فوق. الزخرفة عناصر مطلقة تحت المحتوى (z-index: -1)
+   فمفيش أي حاجة بتغطي الكلمات ولا بتغيّر مساحة أي زرار. */
+
+.drawer {
+    border-color: transparent;
+    background-image:
+        linear-gradient(180deg, rgba(26, 19, 15, 0.995), rgba(12, 8, 6, 0.995)) padding-box,
+        linear-gradient(180deg, rgba(126, 201, 178, 0.6) 0%, rgba(126, 201, 178, 0.12) 52%, rgba(126, 201, 178, 0.34) 100%) border-box;
+    box-shadow:
+        0 0 0 1px rgba(126, 201, 178, 0.05),
+        -20px 0 50px rgba(0, 0, 0, 0.6),
+        -14px 0 44px -28px rgba(126, 201, 178, 0.6);
+}
+
+.drawer::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    background:
+        radial-gradient(160px 160px at 100% 0%, rgba(126, 201, 178, 0.1), transparent 70%),
+        radial-gradient(200px 200px at 0% 100%, rgba(126, 201, 178, 0.06), transparent 72%);
+}
+
+.drawer::after {
+    content: '';
+    position: absolute;
+    top: 16px;
+    left: 14px;
+    z-index: -1;
+    width: 24px;
+    height: 24px;
+    border: 1px solid rgba(126, 201, 178, 0.3);
+    border-radius: 8px;
+    background: radial-gradient(circle at 50% 50%, rgba(126, 201, 178, 0.36) 0 1.5px, transparent 2.3px);
+    transform: rotate(45deg);
+    opacity: 0.7;
+    pointer-events: none;
+}
+
+/* انتقال الصفحة: تلاشي قصير مع رفعة بسيطة، بيشتغل على الحاوية
+   عشان كل الصفحات تاخد نفس الحركة، وبيتحترم لو الجهاز بيقلل الحركة. */
+@keyframes pageSwapIn {
+    from {
+        opacity: 0;
+        transform: translateY(4px);
+    }
+    to {
+        opacity: 1;
+        transform: none;
+    }
+}
+
+/* القاعدة دي بتغلب «مفيش أنيميشن على الكارت» اللي في القشرة، وهي بس
+   اللي بتضيف حركة الصفحة؛ باقي قواعد الكارت زي ما هي. */
+html body #app.card.pg-in {
+    animation: pageSwapIn var(--dur-2) var(--e-out) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    html body #app.card.pg-in {
+        animation: none !important;
+    }
+}
+
+/* سحب الدرج: الحركة الأفقية بتاعتنا، والتمرير الرأسي لسه للمتصفح،
+   وأثناء السحب مفيش أنيميشن عشان الصباع يتحكم في المكان بالظبط. */
+.drawer {
+    touch-action: pan-y;
+}
+
+.drawer.is-dragging {
+    transition: none !important;
+    user-select: none;
+    -webkit-user-select: none;
+    cursor: grabbing;
+}
+
+/* العنصر المفتوح في الدرج: بيبان إنه هو اللي عليه الدور */
+.drawer nav .is-on,
+.drawer nav .is-on:hover {
+    background: linear-gradient(180deg, rgba(126, 201, 178, 0.22), rgba(126, 201, 178, 0.11));
+    color: var(--text);
+    box-shadow:
+        inset 0 0 0 1px rgba(126, 201, 178, 0.55),
+        0 8px 20px -14px rgba(126, 201, 178, 0.85);
+}
+
+.drawer nav .is-on svg {
+    color: var(--accent);
+    opacity: 1;
+}
+
+/* دخول كمطور: كارت صغير بباسورد واحد تحت كارت الدخول */
+.body-auth .dev-card {
+    margin: 16px 0 0;
+    padding: 14px 14px 12px;
+    border: 1px solid var(--line-2);
+    border-radius: 14px;
+    background: var(--surface-flat);
+}
+
+.body-auth .dev-card-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin: 0 0 10px;
+}
+
+.body-auth .dev-card-t {
+    font-size: 12.5px;
+    font-weight: 600;
+    color: var(--text-2);
+}
+
+.body-auth .dev-close {
+    width: 26px;
+    height: 26px;
+    padding: 0;
+    border: 1px solid var(--line-2);
+    border-radius: 999px;
+    background: none;
+    font-family: inherit;
+    font-size: 15px;
+    line-height: 1;
+    color: var(--text-3);
+    cursor: pointer;
+}
+
+.body-auth .dev-lbl {
+    display: block;
+    margin: 0 0 6px;
+    font-size: 12px;
+    color: var(--text-3);
+}
+
+.body-auth .dev-pass {
+    width: 100%;
+}
+
+.body-auth .dev-err {
+    margin: 8px 0 0;
+    font-size: 12px;
+    color: var(--danger);
+}
+
+.body-auth .dev-go {
+    width: 100%;
+    margin: 10px 0 0;
+}
+
+/* كارت صغير في الركن الشمال فوق: وصلت لنص الامتحان */
+.half-toast {
+    position: fixed;
+    top: calc(58px + env(safe-area-inset-top, 0px));
+    left: calc(12px + env(safe-area-inset-left, 0px));
+    z-index: 70;
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    max-width: min(90vw, 320px);
+    padding: 12px 16px;
+    border: 1px solid transparent;
+    border-radius: 16px;
+    /* أفتح من صفحة الامتحان عشان يبان، بنفس عيلة ألوان المنصة */
+    background:
+        linear-gradient(180deg, #26201a, #1f1915) padding-box,
+        linear-gradient(155deg, rgba(126, 201, 178, 0.72), rgba(126, 201, 178, 0.16) 46%, rgba(126, 201, 178, 0.44)) border-box;
+    box-shadow:
+        0 0 0 1px rgba(126, 201, 178, 0.12),
+        0 18px 34px -16px rgba(0, 0, 0, 0.92),
+        0 14px 30px -18px rgba(126, 201, 178, 0.8);
+    color: var(--text);
+    font-family: var(--font-body);
+    font-size: 14px;
+    font-weight: 600;
+    line-height: 1.65;
+    text-align: right;
+    direction: rtl;
+    pointer-events: none;
+    opacity: 0;
+    transform: translateX(-6px);
+    transition: opacity var(--dur-2) var(--e-out), transform var(--dur-2) var(--e-out);
+}
+
+.half-toast.is-in {
+    opacity: 1;
+    transform: translateX(0);
+}
+
+
+.half-toast-ic {
+    display: inline-flex;
+    flex: 0 0 auto;
+    color: var(--accent);
+}
+
+.half-toast-ic svg {
+    width: 17px;
+    height: 17px;
+}
+
+.half-toast-t {
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+
+/* سطر خفيف تحت نتيجة الامتحان: هادي، مش بينافس الدرجة */
+.body-exam .res-line {
+    max-width: 560px;
+    margin: 10px auto 0;
+    padding: 0 6px;
+    font-size: 12px;
+    line-height: 1.9;
+    color: var(--text-3);
+    text-align: center;
+}
+
+/* ---------- ٩. ضغطة الزرار: إحساس فيزيائي قصير ---------- */
+.view-mat .row,
+.subj-h,
+.seg-btn,
+.mailbtn,
+.changephoto,
+.logout,
+.linkbtn,
+.btn,
+.side nav button,
+.drawer nav button {
+    -webkit-tap-highlight-color: transparent;
+    transition: transform var(--dur-1) var(--e-out), filter var(--dur-1) var(--e-out), background-color var(--dur-1) var(--e-out);
+}
+
+.view-mat .row:active,
+.subj-h:active,
+.seg-btn:active,
+.mailbtn:active,
+.changephoto:active,
+.logout:active,
+.linkbtn:active,
+.btn:active,
+.side nav button:active,
+.drawer nav button:active {
+    transform: scale(0.99);
+    filter: brightness(0.9);
+    transition: transform var(--dur-1) var(--e-out), filter var(--dur-1) var(--e-out), background-color var(--dur-1) var(--e-out);
+}
+
+/* قص الحواف على الصفوف والأزرار الكبيرة */
+.view-mat .row,
+.subj-h,
+.seg-btn,
+.mailbtn,
+.changephoto,
+.logout,
+.linkbtn,
+.btn {
+    position: relative;
+    overflow: hidden;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .view-mat .row:active,
+    .subj-h:active,
+    .seg-btn:active,
+    .mailbtn:active,
+    .changephoto:active,
+    .logout:active,
+    .linkbtn:active,
+    .btn:active,
+    .side nav button:active,
+    .drawer nav button:active {
+        transform: none !important;
+    }
+}
+
+/* ---------- ١٠. كارت النتيجة وزرار المشاركة ---------- */
+.result.rz-card {
+    width: 100%;
+    max-width: 560px;
+    margin: 0 auto;
+    padding: 18px 22px 16px;
+    border: 1px solid var(--line-2);
+    border-radius: 16px;
+    background: var(--surface-2);
+    overflow: visible;
+}
+
+.result.rz-card::before {
+    content: none;
+}
+
+.rz-top {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 12px;
+}
+
+.rz-brandbox {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 7px;
+}
+
+.rz-brand {
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--text);
+    line-height: 1;
+}
+
+.rz-dash {
+    display: block;
+    width: 36px;
+    height: 3px;
+    border-radius: 2px;
+    background: var(--accent);
+}
+
+.rz-kicker {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--text-3);
+    line-height: 1.6;
+}
+
+.rz-rule {
+    height: 1px;
+    margin: 14px 0;
+    background: var(--line);
+}
+
+.rz-ring {
+    position: relative;
+    width: 152px;
+    height: 152px;
+    margin: 20px auto 16px;
+}
+
+.rz-ring svg {
+    width: 100%;
+    height: 100%;
+    transform: rotate(-90deg);
+}
+
+.rz-track {
+    fill: none;
+    stroke: rgba(255, 255, 255, 0.07);
+    stroke-width: 9;
+}
+
+.rz-arc {
+    fill: none;
+    stroke: var(--accent);
+    stroke-width: 9;
+    stroke-linecap: round;
+}
+
+.result.is-fail .rz-arc {
+    stroke: var(--danger);
+}
+
+.rz-val {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-items: center;
+}
+
+/* الرقم لوحده في نص الحلقة، والنسبة بتتدلى برّه من غير ما تزحزحه */
+.rz-val b {
+    position: relative;
+    display: inline-block;
+    direction: ltr;
+}
+
+.rz-val b {
+    font-size: 42px;
+    font-weight: 700;
+    color: var(--text);
+    font-variant-numeric: tabular-nums;
+}
+
+.rz-val i {
+    position: absolute;
+    left: 100%;
+    bottom: 0.34em;
+    margin-left: 3px;
+    font-style: normal;
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--text-2);
+}
+
+.rz-name {
+    margin: 0;
+    text-align: center;
+    font-size: 19px;
+    font-weight: 700;
+    color: var(--text);
+}
+
+.rz-exam {
+    margin: 5px 0 0;
+    text-align: center;
+    font-size: 12.5px;
+    font-weight: 600;
+    color: var(--text-2);
+}
+
+.rz-pill {
+    display: block;
+    width: max-content;
+    margin: 13px auto 0;
+    padding: 5px 16px;
+    border: 1px solid var(--accent-line);
+    border-radius: 999px;
+    background: rgba(126, 201, 178, 0.14);
+    color: var(--accent);
+    font-size: 12.5px;
+    font-weight: 700;
+}
+
+.result.is-fail .rz-pill {
+    border-color: var(--danger-line);
+    background: rgba(239, 141, 146, 0.14);
+    color: var(--danger);
+}
+
+.rz-foot {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--text-3);
+}
+
+.rz-share {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 9px;
+    width: 100%;
+    max-width: 560px;
+    margin: 14px auto 0;
+    padding: 14px 18px;
+    border: 1px solid var(--accent-line);
+    border-radius: 12px;
+    background: transparent;
+    color: var(--accent);
+    font-family: inherit;
+    font-size: 15px;
+    font-weight: 700;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+    transition: transform var(--dur-1) var(--e-out), background-color var(--dur-1) var(--e-out);
+}
+
+.rz-share:active {
+    transform: scale(0.98);
+    background: rgba(126, 201, 178, 0.12);
+    transition: transform var(--dur-1) var(--e-out), background-color var(--dur-1) var(--e-out);
+}
+
+@media (max-width: 899px) {
+    .result.rz-card {
+        padding: 16px 16px 14px;
+    }
+    .rz-ring {
+        width: 132px;
+        height: 132px;
+        margin: 16px auto 14px;
+    }
+    .rz-val b {
+        font-size: 36px;
+    }
+    .rz-name {
+        font-size: 17px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .rz-share:active {
+        transform: none !important;
+    }
+}
+
+/* brand mark */
+.brand { display: flex; align-items: center; gap: 9px; }
+.brand-ic { flex: 0 0 auto; width: 21px; height: 21px; color: var(--accent); }
+.topbar .brand-ic { width: 19px; height: 19px; }
+.drawer .brand-ic { width: 19px; height: 19px; }
+
+/* logo on the sign-in screen only */
+.auth-logo { display: none; }
+body:has(.body-auth) .masthead .auth-logo {
+    display: block;
+    width: 78px;
+    height: 78px;
+    margin: 0 0 10px;
+    color: var(--accent);
+}
+@media (max-width: 899px) {
+    body:has(.body-auth) .masthead .auth-logo { width: 60px; height: 60px; margin-bottom: 8px; }
+}
+
+/* no floating card in the app: the content sits on the page itself */
+body.is-app #app.card {
+    background: none;
+    border: 0;
+    border-radius: 0;
+    box-shadow: none;
+    margin: 0 auto;
+    animation: none;
+}
+
+/* the exam screen drops is-app, so flatten it explicitly too */
+#app.card:has(.body-exam) {
+    background: none;
+    border: 0;
+    border-radius: 0;
+    box-shadow: none;
+    margin: 0 auto;
+    animation: none;
+}
+
+/* ---------- ١١. هرمية شاشة الامتحان ---------- */
+/* السؤال أعلى مستوى، الاختيارات تحته، والمؤقت وسطور التقدم أخفت حاجة. */
+
+.body-exam .q {
+    padding: 22px 0;
+    border-top: 1px solid var(--line);
+}
+
+.body-exam .q:first-child {
+    padding-top: 4px;
+}
+
+.body-exam .q-head {
+    gap: 11px;
+}
+
+.body-exam .q-num {
+    width: 26px;
+    height: 26px;
+    margin-top: 4px;
+    border: 1px solid var(--accent-line);
+    background: var(--accent-soft);
+    color: var(--accent);
+    font-size: 12.5px;
+}
+
+.body-exam .q-prompt {
+    font-size: 17px;
+    font-weight: 700;
+    line-height: 1.75;
+    color: var(--text);
+}
+
+.body-exam .options {
+    margin-top: 14px;
+    gap: 8px;
+}
+
+.body-exam .option {
+    min-height: 50px;
+    padding: 11px 14px;
+    border: 1px solid rgba(255, 255, 255, 0.055);
+    border-radius: 11px;
+    background: rgba(255, 255, 255, 0.028);
+    color: var(--text-2);
+    font-size: 14.5px;
+    font-weight: 500;
+}
+
+.body-exam .option:hover {
+    border-color: rgba(255, 255, 255, 0.1);
+    background: rgba(255, 255, 255, 0.055);
+    color: var(--text);
+}
+
+.body-exam .option .dot {
+    border-color: var(--text-3);
+    opacity: 0.7;
+}
+
+.body-exam .option.is-picked {
+    border-color: var(--accent-line);
+    background: var(--accent-soft);
+    color: var(--text);
+}
+
+.body-exam .option.is-picked .dot {
+    border-color: var(--accent);
+    background: var(--accent);
+    opacity: 1;
+}
+
+.body-exam .timer {
+    padding: 10px 2px;
+    border: 0;
+    border-bottom: 1px solid var(--line);
+    border-radius: 0;
+    background: var(--bg-deep);
+    box-shadow: none;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+}
+
+.body-exam .timer-label {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--text-3);
+}
+
+.body-exam .timer-value {
+    font-size: 20px;
+    font-weight: 700;
+    color: var(--accent);
+    letter-spacing: 0.02em;
+}
+
+.body-exam .timer.is-low {
+    border-bottom-color: var(--danger-line);
+    background: var(--bg-deep);
+}
+
+.body-exam .timer.is-low .timer-value {
+    color: var(--danger);
+}
+
+.body-exam .meta {
+    font-size: 12.5px;
+    font-weight: 600;
+    color: var(--text-3);
+    letter-spacing: 0.01em;
+}
+
+.body-exam .linkbtn.back {
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--accent);
+}
+
+.body-exam .feedback {
+    margin-top: 12px;
+}
+
+.body-exam .correct-line {
+    font-size: 13px;
+    color: var(--text-2);
+}
+
+.body-exam .note {
+    font-size: 12px;
+    color: var(--text-3);
+}
+
+@media (max-width: 899px) {
+    .body-exam .q {
+        padding: 20px 0;
+    }
+    .body-exam .q-prompt {
+        font-size: 16px;
+        line-height: 1.8;
+    }
+    .body-exam .option {
+        min-height: 48px;
+        padding: 10px 12px;
+        font-size: 14px;
+    }
+}
+
+/* ---------- ١٢. زرار الرجوع في شاشة الامتحان ---------- */
+/* الزرار العايم بيتشال من الامتحان، والرجوع بيقعد في نفس مكان اللينك اللي فوق كزرار مسطح من غير ظل. */
+body:has(.body-exam) #nav-fab {
+    display: none !important;
+}
+
+body:has(.body-exam) .body-exam .linkbtn.back {
+    padding: 8px 18px;
+    min-height: 44px;
+    border: 1px solid var(--accent-line);
+    border-radius: var(--r-pill);
+    background: none;
+    box-shadow: none;
+    color: var(--accent);
+    font-size: 0;
+}
+
+body:has(.body-exam) .body-exam .linkbtn.back::before {
+    content: "رجوع";
+    font-family: var(--font-body);
+    font-size: 13px;
+    font-weight: 700;
+    line-height: 1;
+}
+
+body:has(.body-exam) .body-exam .linkbtn.back:hover {
+    border-color: var(--accent);
+    color: var(--accent-strong);
+}
+
+/* ---------- ١٣. خطوط الفصل في شاشة الامتحان ---------- */
+/* الخطوط كانت رمادية بتدوب في الخلفية، فبقت نعناعية واضحة وكلها من عيلة واحدة. */
+.body-exam {
+    --ex-rule-strong: rgba(126, 201, 178, 0.32);
+    --ex-rule: rgba(126, 201, 178, 0.2);
+    --ex-rule-soft: rgba(126, 201, 178, 0.14);
+    --ex-field-line: rgba(126, 201, 178, 0.18);
+}
+
+.body-exam .q {
+    border-top-color: var(--ex-rule-strong);
+}
+
+.body-exam .timer {
+    border-bottom-color: var(--ex-rule);
+}
+
+.body-exam .option {
+    border-color: var(--ex-rule-soft);
+}
+
+.body-exam .option:hover {
+    border-color: var(--ex-rule);
+}
+
+.body-exam .input {
+    border-color: var(--ex-field-line);
+}
+
+/* ---------- ١٤. خانة الاسم في شاشة الدخول ---------- */
+.body-auth .field.is-bad .input {
+    border-color: var(--danger-line);
+    background: var(--danger-soft);
+}
+
+/* ---------- ١٥. المقدمة ---------- */
+/* قلم نعناعي بيرسم علامة الكتاب، والاسم بيطلع معاه، وبعدين الشاشة بتدوب على شاشة الدخول. */
+.intro {
+    position: fixed;
+    inset: 0;
+    z-index: 90;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 14px;
+    background: var(--bg-deep);
+    color: var(--accent);
+    opacity: 1;
+    transition: opacity 340ms var(--ease);
+    pointer-events: none;
+}
+
+.intro-mark {
+    width: 72px;
+    height: 72px;
+}
+
+.intro-mark path {
+    transition: stroke-dashoffset 1500ms var(--ease);
+}
+
+/* الاسم بيتكتب من اليمين للشمال، بعد ما الكتاب يخلص رسم. */
+.intro-name {
+    color: var(--text);
+    font-family: var(--font-display);
+    font-size: 26px;
+    font-weight: 700;
+    letter-spacing: 0;
+    padding: 2px 4px;
+    -webkit-clip-path: inset(0 0 0 100%);
+    clip-path: inset(0 0 0 100%);
+    transition: -webkit-clip-path 1000ms linear 1800ms, clip-path 1000ms linear 1800ms;
+}
+
+.intro.is-in .intro-name {
+    -webkit-clip-path: inset(0 0 0 0);
+    clip-path: inset(0 0 0 0);
+}
+
+/* الاسم والخط تحته كتلة واحدة */
+.intro-lock {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 9px;
+}
+
+/* الخط النعناعي بيترسم بعد ما الاسم يخلص، بنفس اتجاه الكتابة. */
+.intro-rule {
+    display: block;
+    height: 3px;
+    border-radius: 3px;
+    background: linear-gradient(to left, var(--accent) 0%, rgba(126, 201, 178, 0.55) 62%, rgba(126, 201, 178, 0) 100%);
+    -webkit-clip-path: inset(0 0 0 100%);
+    clip-path: inset(0 0 0 100%);
+    transition: -webkit-clip-path 500ms linear 2800ms, clip-path 500ms linear 2800ms;
+}
+
+.intro.is-in .intro-rule {
+    -webkit-clip-path: inset(0 0 0 0);
+    clip-path: inset(0 0 0 0);
+}
+
+.intro.is-out {
+    opacity: 0;
+    transition: opacity 500ms var(--ease);
+}
+
+/* ---------- ١٦. اتجاه سطر العنوان ---------- */
+/* الشريط العلوي بيقرأ من اليمين زي صفحة الامتحان، مهما كان اتجاه المستند. */
+.topbar {
+    direction: rtl;
+}
+
+/* ---------- ١٧. سطر العنوان في شاشة الامتحان ---------- */
+/* الخط النعناعي بيقعد تحت الاسم نفسه، وزرار الصفحة الجانبية بياخد مكانه القديم على نفس السطر. */
+.page:has(.body-exam) .cover-title {
+    width: -moz-fit-content;
+    width: fit-content;
+}
+
+/* السطر بيقرأ من اليمين زي باقي الصفحات مهما كان اتجاه المستند */
+.page:has(.body-exam) .masthead {
+    direction: rtl;
+}
+
+@media (max-width: 899px) {
+    .page:has(.body-exam) .masthead {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px 12px;
+    }
+
+    .page:has(.body-exam) .masthead::after {
+        flex: 0 0 100%;
+    }
+}
+
+@media (min-width: 900px) {
+    .masthead .menu {
+        display: none;
+    }
+}
+
+/* ---------- ١٨. عرض الخط النعناعي تحت الاسم ---------- */
+/* الخط بيقف عند عرض أول كلمة «منصة» بس، ومقاسها بيتقاس من الخط نفسه. */
+.cover-title::after {
+    width: var(--rule-w, 54px);
+}
+
+.topbar .brand span {
+    position: relative;
+    padding-bottom: 4px;
+}
+
+.topbar .brand span::after {
+    content: "";
+    position: absolute;
+    inset-inline-start: 0;
+    bottom: 0;
+    width: var(--rule-w, 40px);
+    height: 2px;
+    border-radius: 2px;
+    background: linear-gradient(to left, var(--accent) 0%, rgba(126, 201, 178, 0.55) 62%, rgba(126, 201, 178, 0) 100%);
+}
+
+.intro-lock {
+    align-items: flex-start;
+}
+
+.intro-rule {
+    width: var(--rule-w, 60px);
+}
+
+/* ---------- ١٩. اتجاه صفحة الدخول ---------- */
+/* اللوجو والاسم والحقوق بيقروا من اليمين زي باقي الصفحات، مهما كان اتجاه المستند. */
+.page:has(.body-auth) .masthead,
+.page:has(.body-auth) .page-footer {
+    direction: rtl;
+}
+
+/* ---------- ٢٠. صفحة الدخول على الموبايل: مفيش فراغ ميت تحت الكارت ---------- */
+/* الكارت بيقعد في نص المساحة اللي بين العنوان والحقوق، والحقوق بترتفع تقعد
+   مسافة قصيرة تحت الكارت بدل ما تتثبت في آخر صفحة طويلة. */
+@media (max-width: 899px) {
+    .page:has(.body-auth) .frame { margin-top: auto; }
+    .page:has(.body-auth) .page-footer { margin-top: 0; margin-bottom: auto; }
+}
+
+/* ---------- ٢١. الدرج: البروفايل والخروج مثبتين في آخر الشاشة الظاهرة ---------- */
+/* ارتفاع الدرج بقى أصغر ارتفاع متاح للشاشة (من غير ما تحتسب شريط المتصفح)،
+   والناف بار بياخد الفراغ الفاضي، فصف الحساب وزرار الخروج يفضلوا ظاهرين في الآخر. */
+.drawer {
+    height: 100vh;
+    height: 100svh;
+    max-height: 100svh;
+}
+
+.drawer .brand {
+    flex: 0 0 auto;
+}
+
+.drawer #dnav {
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+}
+
+.drawer .who {
+    flex: 0 0 auto;
+}
+
+.drawer .logout {
+    flex: 0 0 auto;
+}
+
+/* ---------- ٢٢. الخط النعناعي في المقدمة يبان على الموبايل ---------- */
+/* بيبدأ بعد ما الاسم يخلص بالظبط، ويترسم في ١٤٠٠ مللي زي الكتاب، وبعدها اللوك أب كله
+   يثبت ثانيتين كاملين قبل ما الشاشة تدوب على صفحة الدخول.
+   نفس عرض «منصة» بالظبط، نفس التوهج اللي تحت الاسم في الهيدر. */
+.intro .intro-rule {
+    background: linear-gradient(to left, var(--accent) 0%, rgba(126, 201, 178, 0.8) 55%, rgba(126, 201, 178, 0) 100%);
+    box-shadow: 0 0 18px rgba(126, 201, 178, 0.34);
+    transition: -webkit-clip-path 700ms linear 2800ms, clip-path 700ms linear 2800ms;
+}
+
+/* ---------- ٢٣. الخط في المقدمة تحت «منصة» مهما كان اتجاه المستند ---------- */
+/* الاتجاه متثبت على البلوك نفسه، فالخط بيتعلق على الحد اليمين بتاع الاسم وينمو شمال،
+   زي ما هو تحت الاسم في الهيدر، حتى لو الصفحة كلها مقلوبة من الشمال لليمين. */
+.intro-lock {
+    direction: rtl;
+}
+
+/* الخط بيقعد على حدود حروف «منصة» بالظبط، مش على حدود البلوك اللي فيه الـ4px حشو. */
+.intro-lock .intro-rule {
+    margin-inline-start: 4px;
+}
+
+/* ---------- ٢٤. رسمة الكتاب في المقدمة مضمونة ---------- */
+/* الأنيميشن هو الأساس: بيبدأ من طول الخط الكامل وينتهي عند صفر، ومربوط بكلاس بيتضاف
+   بعد ما الحالة المخفية تتثبت في فريم، فالكتاب مستحيل يطلع مرسوم من أول لحظة. */
+@keyframes introDraw {
+    from { stroke-dashoffset: var(--dash-len, 240); }
+    to { stroke-dashoffset: 0; }
+}
+
+.intro-mark.is-armed path {
+    animation: introDraw 1500ms var(--ease) both;
+}
+
+/* ---------- نتائج كل الحسابات على الجهاز (لصاحب المنصة وحده) ---------- */
+.view-account .res {
+    direction: rtl;
+    margin: 28px 0 6px;
+    padding-top: 18px;
+    border-top: 1px solid var(--line);
+}
+
+.view-account .res .h.is-sub {
+    margin: 0;
+}
+
+.view-account .res-sum {
+    margin: 6px 0 0;
+    font-size: 12.5px;
+    color: var(--text-3);
+}
+
+.view-account .res-empty {
+    margin: 16px 0 0;
+    font-size: 13.5px;
+    line-height: 1.9;
+    color: var(--text-3);
+}
+
+.view-account .res-grp {
+    margin-top: 20px;
+}
+
+.view-account .res-acc {
+    margin: 0 0 4px;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--accent);
+}
+
+.view-account .res-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 11px 0;
+    border-bottom: 1px solid var(--line);
+}
+
+.view-account .res-row:last-child {
+    border-bottom: 0;
+    padding-bottom: 0;
+}
+
+.view-account .res-t {
+    flex: 1 1 auto;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.view-account .res-ex {
+    font-size: 13.5px;
+    line-height: 1.55;
+    color: var(--text);
+}
+
+.view-account .res-meta {
+    font-size: 11.5px;
+    line-height: 1.6;
+    color: var(--text-3);
+}
+
+.view-account .res-n {
+    flex: 0 0 auto;
+    font-family: var(--font-display);
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--text);
+    font-variant-numeric: tabular-nums;
+}
+
+@media (max-width: 420px) {
+    .view-account .res-n {
+        font-size: 14px;
+    }
+}
+
+.view-account .res-none {
+    margin: 4px 0 0;
+    font-size: 12.5px;
+    color: var(--text-3);
+}
+
+/* ---------- تعديل المحتوى (لحسابي صاحب المنصة ومُعد المحتوى) ---------- */
+.view-ed {
+    direction: rtl;
+}
+
+.view-ed .ed-note {
+    margin: 0 0 6px;
+    font-size: 12.5px;
+    line-height: 1.85;
+    color: var(--text-3);
+}
+
+.view-ed .ed-top-act {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin: 12px 0 4px;
+    padding-bottom: 16px;
+    border-bottom: 1px solid var(--line);
+}
+
+.view-ed .ed-stamp {
+    font-size: 11.5px;
+    color: var(--text-3);
+}
+
+.view-ed .ed-done {
+    margin: 12px 0 0;
+    font-size: 12.5px;
+    line-height: 1.8;
+    color: var(--accent);
+}
+
+.view-ed .ed-hint {
+    margin: 12px 0 0;
+    font-size: 12px;
+    line-height: 1.85;
+    color: var(--text-3);
+}
+
+.view-ed .ed-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    width: 100%;
+    padding: 14px 0;
+    border: 0;
+    border-bottom: 1px solid var(--line);
+    background: none;
+    color: inherit;
+    text-align: right;
+    cursor: pointer;
+}
+
+.view-ed .ed-t {
+    flex: 1 1 auto;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.view-ed .ed-nm {
+    font-size: 14px;
+    line-height: 1.55;
+    color: var(--text);
+}
+
+.view-ed .ed-meta {
+    font-size: 11.5px;
+    color: var(--text-3);
+}
+
+.view-ed .ed-go {
+    flex: 0 0 auto;
+    font-size: 12px;
+    color: var(--accent);
+}
+
+.view-ed .ed-back {
+    margin: 0 0 10px;
+    padding: 0;
+    border: 0;
+    background: none;
+    font-family: inherit;
+    font-size: 12.5px;
+    color: var(--accent);
+    cursor: pointer;
+}
+
+.view-ed .ed-count {
+    color: var(--text-3);
+    font-size: 12.5px;
+    font-weight: 400;
+}
+
+.view-ed .ed-q {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    border-bottom: 1px solid var(--line);
+}
+
+.view-ed .ed-q-main {
+    flex: 1 1 auto;
+    min-width: 0;
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    padding: 13px 0;
+    border: 0;
+    background: none;
+    color: inherit;
+    text-align: right;
+    cursor: pointer;
+}
+
+.view-ed .ed-num {
+    flex: 0 0 auto;
+    min-width: 20px;
+    font-size: 12px;
+    color: var(--text-3);
+    padding-top: 2px;
+}
+
+.view-ed .ed-del,
+.view-ed .ed-x {
+    flex: 0 0 auto;
+    padding: 6px 2px;
+    border: 0;
+    background: none;
+    font-family: inherit;
+    font-size: 12px;
+    color: var(--text-3);
+    cursor: pointer;
+}
+
+.view-ed .ed-del.is-on {
+    color: var(--danger);
+}
+
+.view-ed .ed-confirm {
+    display: flex;
+    align-items: center;
+    gap: 2px;
+}
+
+.view-ed .ed-l {
+    display: block;
+    margin: 16px 0 6px;
+    font-size: 12px;
+    color: var(--text-3);
+}
+
+.view-ed .ed-in {
+    display: block;
+    width: 100%;
+    padding: 9px 2px;
+    border: 0;
+    border-bottom: 1px solid var(--line-2);
+    background: none;
+    color: var(--text);
+    font-family: inherit;
+    font-size: 13.5px;
+    line-height: 1.7;
+    resize: none;
+}
+
+.view-ed .ed-in:focus {
+    outline: none;
+    border-bottom-color: var(--accent-line);
+}
+
+.view-ed .ed-opt {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    padding: 2px 0;
+}
+
+.view-ed .ed-opt .ed-in {
+    flex: 1 1 auto;
+}
+
+.view-ed .ed-mark {
+    flex: 0 0 auto;
+    width: 20px;
+    height: 20px;
+    margin-top: 12px;
+    padding: 0;
+    border: 1px solid var(--line-2);
+    border-radius: 999px;
+    background: none;
+    cursor: pointer;
+}
+
+.view-ed .ed-opt.is-on .ed-mark {
+    border-color: var(--accent);
+}
+
+.view-ed .ed-opt.is-on .ed-mark span {
+    display: block;
+    width: 10px;
+    height: 10px;
+    margin: 4px;
+    border-radius: 999px;
+    background: var(--accent);
+}
+
+.view-ed .ed-acts {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin: 16px 0 0;
+}
+
+.view-ed .ed-primary,
+.view-ed .ed-ghost,
+.view-ed .ed-kind {
+    padding: 9px 16px;
+    border: 1px solid var(--accent-line);
+    border-radius: 999px;
+    background: none;
+    font-family: inherit;
+    font-size: 12.5px;
+    color: var(--accent);
+    cursor: pointer;
+}
+
+.view-ed .ed-ghost,
+.view-ed .ed-kind {
+    border-color: var(--line-2);
+    color: var(--text-2);
+}
+
+.view-ed .ed-kind.is-on {
+    border-color: var(--accent);
+    color: var(--accent);
+}
+
+.view-ed .ed-ghost.is-danger {
+    border-color: var(--danger-line);
+    color: var(--danger);
+}
+
+.view-ed .ed-save {
+    margin-top: 22px;
+    padding-top: 16px;
+    border-top: 1px solid var(--line);
+}
+
+.view-ed .ed-reset {
+    margin-top: 26px;
+    padding-top: 16px;
+    border-top: 1px solid var(--line);
+}
+
+.view-ed .ed-pub {
+    margin: 12px 0 0;
+    font-size: 12px;
+    line-height: 1.85;
+    color: var(--text-3);
+}
+
+.view-ed .ed-pub.is-ok {
+    color: var(--accent);
+}
+
+.view-ed .ed-pub.is-err {
+    color: var(--danger);
+}
+
+.view-ed .ed-token {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin: 14px 0 0;
+    padding-bottom: 14px;
+    border-bottom: 1px solid var(--line);
+}
+
+.view-ed .ed-token .ed-in {
+    flex: 1 1 190px;
+    min-width: 0;
+    font-size: 12.5px;
+}
+
+.view-ed .ed-token.is-set {
+    font-size: 12px;
+    color: var(--text-3);
+}
+
+.view-ed .ed-primary[disabled] {
+    border-color: var(--line-2);
+    color: var(--text-3);
+    cursor: default;
+}
+
+.view-ed .ed-link {
+    color: var(--accent);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+    text-decoration-thickness: 1px;
+}
+
+.view-ed .ed-pub.is-warn {
+    color: var(--text);
+}
+
+/* سطر بدل صندوق الفيديو الميّت */
+.view-subj .video-off,
+.video-off {
+    margin: 10px 0 0;
+    font-size: 12px;
+    line-height: 1.8;
+    color: var(--text-3);
+}
+
+/* ---------- إعادة تعيين باسورد جوه الصف ---------- */
+.pw-inline {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin-top: 10px;
+    padding-top: 10px;
+    border-top: 1px solid var(--line);
+}
+
+.pw-inline .pw-in {
+    flex: 1 1 150px;
+    min-width: 0;
+    font-size: 13px;
+}
+
+.pw-inline .pw-save,
+.pw-inline .pw-cancel {
+    padding: 8px 15px;
+    border: 1px solid var(--accent-line);
+    border-radius: 999px;
+    background: none;
+    font-family: inherit;
+    font-size: 12.5px;
+    color: var(--accent);
+    cursor: pointer;
+}
+
+.pw-inline .pw-cancel {
+    border-color: var(--line-2);
+    color: var(--text-2);
+}
+
+.pw-inline .pw-note {
+    flex: 1 1 100%;
+    margin: 2px 0 0;
+    font-size: 12px;
+    color: var(--danger);
+}
+
+/* ---------- مشغل الفيديو ---------- */
+.vp {
+    position: relative;
+    display: block;
+    width: 100%;
+    direction: rtl;
+    background: #000;
+    border-radius: 12px;
+    overflow: hidden;
+    outline: none;
+}
+
+.vp video {
+    display: block;
+    width: 100%;
+    height: auto;
+    background: #000;
+}
+
+/* شارة حجم الملف على الفيديو قبل ما يتشغّل: الفيديو نفسه لسه أسود، والشارة
+   بتقول للطالب هو داخل على كام ميجا قبل ما يدوس على الداتا. */
+.vp-still {
+    position: absolute;
+    top: 8px;
+    inset-inline-start: 8px;
+    display: inline-flex;
+    align-items: center;
+    padding: 4px 10px;
+    border: 1px solid var(--line-2);
+    border-radius: 999px;
+    background: rgba(12, 9, 7, 0.78);
+    color: var(--text-2);
+    font-family: var(--font-body);
+    font-size: 11.5px;
+    font-weight: 600;
+    line-height: 1.5;
+    pointer-events: none;
+}
+
+.vp-still[hidden] {
+    display: none;
+}
+
+.vp-still-sz:empty {
+    display: none;
+}
+
+/* فاصل بين «دوس للتشغيل» وحجم الملف، وبيختفي لو الحجم مش معروف */
+.vp-still-sz:not(:empty)::before {
+    content: '·';
+    margin: 0 5px;
+    opacity: 0.55;
+}
+
+.vp-still-hint {
+    color: var(--text);
+    font-weight: 700;
+}
+
+.vp-ui {
+    position: absolute;
+    inset: 0;
+    display: block;
+    pointer-events: none;
+}
+
+.vp.is-idle .vp-ui {
+    opacity: 0;
+    transition: opacity var(--dur-3) var(--e-out);
+}
+
+.vp-ui {
+    transition: opacity var(--dur-2) var(--e-out);
+}
+
+/* رسالة لو التشغيل اترفض — بتظهر تحت المشغّل بدل ما الدوسة تضيع في صمت */
+.vp-err {
+    margin: 8px 2px 0;
+    color: var(--text-3);
+    font-size: 12px;
+    line-height: 1.6;
+}
+
+.vp-big {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: 74px;
+    height: 74px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0;
+    border: 1px solid var(--accent-line);
+    border-radius: 999px;
+    background: rgba(8, 12, 11, 0.55);
+    color: var(--accent);
+    backdrop-filter: blur(2px);
+    cursor: pointer;
+    pointer-events: auto;
+}
+
+.vp-big svg {
+    width: 30px;
+    height: 30px;
+    margin-inline-start: 3px;
+}
+
+.vp-big[hidden] {
+    display: none;
+}
+
+.vp-spin {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: 42px;
+    height: 42px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.vp-spin[hidden] {
+    display: none;
+}
+
+.vp-spin span {
+    width: 34px;
+    height: 34px;
+    border-radius: 999px;
+    border: 2px solid rgba(126, 201, 178, 0.25);
+    border-top-color: var(--accent);
+    animation: vpSpin 0.9s linear infinite;
+}
+
+@keyframes vpSpin {
+    to { transform: rotate(360deg); }
+}
+
+.vp-bar {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    padding: 24px 12px 10px;
+    background: linear-gradient(to top, rgba(0, 0, 0, 0.86), rgba(0, 0, 0, 0));
+    /* الشريط نفسه شفاف للمس: لو أخد اللمسة، بيغطي زرار التشغيل الكبير اللي
+       في نص الفيديو والطالب يدوس ومفيش حاجة بتحصل. الأزرار جواه بس بتاخد اللمس. */
+    pointer-events: none;
+}
+
+.vp-top,
+.vp-row {
+    pointer-events: auto;
+}
+
+.vp-top {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    width: 100%;
+}
+
+.vp-row {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    width: 100%;
+}
+
+.vp-btn {
+    flex: 0 0 auto;
+    width: 38px;
+    height: 38px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 1px;
+    padding: 0;
+    border: 0;
+    border-radius: 999px;
+    background: none;
+    color: var(--text);
+    cursor: pointer;
+}
+
+.vp-btn svg {
+    width: 20px;
+    height: 20px;
+}
+
+.vp-btn b {
+    font-size: 9px;
+    font-weight: 600;
+    color: var(--text-2);
+}
+
+.vp-btn.vp-rate {
+    width: auto;
+    padding: 0 8px;
+    font-family: inherit;
+    font-size: 12px;
+    color: var(--accent);
+}
+
+.vp-time {
+    flex: 0 0 auto;
+    font-size: 11.5px;
+    color: var(--text-2);
+    font-variant-numeric: tabular-nums;
+}
+
+.vp-seek {
+    position: relative;
+    flex: 1 1 auto;
+    min-width: 80px;
+    height: 34px;
+    cursor: pointer;
+    touch-action: none;
+}
+
+.vp-seek::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 50%;
+    height: 3px;
+    margin-top: -1.5px;
+    border-radius: 999px;
+    background: rgba(246, 239, 231, 0.22);
+}
+
+.vp-buf,
+.vp-fill {
+    position: absolute;
+    top: 50%;
+    right: 0;
+    height: 3px;
+    margin-top: -1.5px;
+    border-radius: 999px;
+}
+
+.vp-buf {
+    background: rgba(246, 239, 231, 0.32);
+}
+
+.vp-fill {
+    background: var(--accent);
+}
+
+.vp-dot {
+    position: absolute;
+    top: 50%;
+    width: 11px;
+    height: 11px;
+    margin-top: -5.5px;
+    margin-right: -5.5px;
+    border-radius: 999px;
+    background: var(--accent);
+}
+
+@media (max-width: 420px) {
+    .vp-bar {
+        padding: 22px 8px 8px;
+    }
+    .vp-btn {
+        width: 36px;
+        height: 36px;
+    }
+    .vp-time {
+        font-size: 11px;
+    }
+}
+
+/* ---------- أقسام تعديل المحتوى ---------- */
+.view-ed .ed-tabs {
+    max-width: none;
+    gap: 4px;
+    padding: 5px;
+    margin: 16px 0 8px;
+    border-radius: 12px;
+    overflow-x: auto;
+    scrollbar-width: none;
+}
+
+.view-ed .ed-tabs::-webkit-scrollbar {
+    display: none;
+}
+
+.view-ed .ed-tabs .seg-btn {
+    flex: 0 0 auto;
+    padding: 9px 11px;
+    font-size: 12px;
+    white-space: nowrap;
+}
+
+/* سطر عنوان الدرجات + زرار التصدير */
+.view-ed .ed-ghead {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+}
+
+.view-ed .ed-ghead .h.is-sub {
+    margin-bottom: 0;
+}
+
+.view-ed .ed-export {
+    flex: 0 0 auto;
+    padding: 7px 14px;
+    border: 1px solid rgba(126, 201, 178, 0.45);
+    border-radius: 999px;
+    background: rgba(126, 201, 178, 0.1);
+    color: var(--accent);
+    font-family: inherit;
+    font-size: 12.5px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.view-ed .ed-ghead + .ed-search {
+    margin-top: 12px;
+}
+
+/* بحث الحسابات والدرجات: خانة واحدة فوق القايمة، نفس شكل خانات المحرر */
+.view-ed .ed-search {
+    margin: 2px 0 12px;
+}
+
+.view-ed .ed-search .ed-in {
+    padding: 10px 2px;
+    font-size: 14px;
+}
+
+.view-ed .ed-search .ed-in::-webkit-search-cancel-button {
+    filter: invert(0.8);
+}
+
+/* الصفوف المخفية بالبحث بتتشال من التخطيط خالص */
+.view-ed .ed-acc.is-hid,
+.view-ed .ed-hint.is-hid {
+    display: none !important;
+}
+
+.view-ed .ed-nomatch {
+    margin: 2px 0 10px;
+}
+
+/* ---------- نافذة تأكيد حذف الحساب ---------- */
+.dlg {
+    position: fixed;
+    inset: 0;
+    z-index: 70;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    background: rgba(6, 4, 3, 0.7);
+    -webkit-backdrop-filter: blur(4px);
+    backdrop-filter: blur(4px);
+}
+
+.dlg.is-open {
+    display: flex;
+}
+
+body.dlg-open {
+    overflow: hidden;
+}
+
+.dlg-card {
+    position: relative;
+    width: 100%;
+    max-width: 380px;
+    padding: 24px 20px 18px;
+    border: 1px solid rgba(126, 201, 178, 0.35);
+    border-radius: 18px;
+    background:
+        linear-gradient(180deg, #221b16, #171210) padding-box,
+        linear-gradient(180deg, rgba(126, 201, 178, 0.55), rgba(126, 201, 178, 0.1)) border-box;
+    box-shadow: 0 26px 60px rgba(0, 0, 0, 0.65), 0 0 40px -26px rgba(126, 201, 178, 0.7);
+    text-align: center;
+}
+
+.dlg-gem {
+    display: block;
+    width: 22px;
+    height: 22px;
+    margin: 0 auto 14px;
+    border: 1px solid rgba(126, 201, 178, 0.4);
+    border-radius: 7px;
+    background: radial-gradient(circle at 50% 50%, rgba(126, 201, 178, 0.4) 0 1.6px, transparent 2.4px);
+    transform: rotate(45deg);
+}
+
+.dlg-t {
+    margin: 0 0 8px;
+    color: var(--text);
+    font-family: var(--font-display);
+    font-size: 16px;
+    font-weight: 700;
+    line-height: 1.8;
+}
+
+.dlg-t b {
+    color: var(--accent);
+    font-weight: 700;
+}
+
+.dlg-n {
+    margin: 0 0 16px;
+    color: var(--text-3);
+    font-size: 12.5px;
+    line-height: 1.8;
+}
+
+.dlg-err {
+    margin: 0 0 12px;
+    color: #e08b8b;
+    font-size: 12.5px;
+    line-height: 1.7;
+}
+
+.dlg-acts {
+    display: flex;
+    gap: 10px;
+}
+
+.dlg-yes,
+.dlg-no {
+    flex: 1 1 0;
+    padding: 12px 10px;
+    border-radius: 12px;
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+}
+
+.dlg-yes {
+    border: 1px solid rgba(224, 139, 139, 0.5);
+    background: rgba(224, 139, 139, 0.12);
+    color: #f0b6b6;
+}
+
+.dlg-no {
+    border: 1px solid var(--line-2);
+    background: none;
+    color: var(--text-2);
+}
+
+/* حركة الشيتات: الخلفية والكارت مع بعض، والدخول ٢١٠ms والخروج ١٥٠ms */
+.dlg.is-open {
+    animation: backIn var(--dur-3) var(--e-out) both;
+}
+
+.dlg.is-open .dlg-card {
+    animation: sheetIn var(--dur-3) var(--e-out) both;
+}
+
+.dlg.is-closing {
+    display: flex;
+    animation: backOut var(--dur-2) var(--e-in) both;
+}
+
+.dlg.is-closing .dlg-card {
+    animation: sheetOut var(--dur-2) var(--e-in) both;
+}
+
+.rv.is-open {
+    animation: backInSoft var(--dur-3) var(--e-out) both;
+}
+
+.rv.is-open .rv-card {
+    animation: sheetIn var(--dur-3) var(--e-out) both;
+}
+
+.rv.is-closing {
+    display: flex;
+    animation: backOutSoft var(--dur-2) var(--e-in) both;
+}
+
+.rv.is-closing .rv-card {
+    animation: sheetOut var(--dur-2) var(--e-in) both;
+}
+
+@keyframes backIn {
+    from { background-color: rgba(6, 4, 3, 0); }
+    to { background-color: rgba(6, 4, 3, 0.7); }
+}
+
+@keyframes backOut {
+    from { background-color: rgba(6, 4, 3, 0.7); }
+    to { background-color: rgba(6, 4, 3, 0); }
+}
+
+@keyframes backInSoft {
+    from { background-color: rgba(6, 4, 3, 0); }
+    to { background-color: rgba(6, 4, 3, 0.66); }
+}
+
+@keyframes backOutSoft {
+    from { background-color: rgba(6, 4, 3, 0.66); }
+    to { background-color: rgba(6, 4, 3, 0); }
+}
+
+@keyframes sheetIn {
+    from { opacity: 0; transform: translateY(6px); }
+    to { opacity: 1; transform: none; }
+}
+
+@keyframes sheetOut {
+    from { opacity: 1; transform: none; }
+    to { opacity: 0; transform: translateY(4px); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .dlg.is-open,
+    .dlg.is-closing,
+    .rv.is-open,
+    .rv.is-closing {
+        animation: none !important;
+    }
+    .dlg.is-open .dlg-card,
+    .dlg.is-closing .dlg-card,
+    .rv.is-open .rv-card,
+    .rv.is-closing .rv-card {
+        animation: none !important;
+    }
+}
+
+/* ---------- مراجعة الأخطاء ---------- */
+.rv {
+    position: fixed;
+    inset: 0;
+    z-index: 60;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+    background: rgba(6, 4, 3, 0.66);
+    -webkit-backdrop-filter: blur(3px);
+    backdrop-filter: blur(3px);
+}
+
+.rv.is-open {
+    display: flex;
+}
+
+body.rv-open {
+    overflow: hidden;
+}
+
+.rv-card {
+    width: 100%;
+    max-width: 560px;
+    max-height: 84vh;
+    display: flex;
+    flex-direction: column;
+    padding: 16px 16px 12px;
+    border: 1px solid var(--line-2);
+    border-radius: 18px;
+    background: linear-gradient(180deg, #1d1713, #16110e);
+    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.6);
+    overflow: hidden;
+}
+
+.rv-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+}
+
+.rv-t {
+    font-family: var(--font-display);
+    font-size: 16px;
+    font-weight: 700;
+    color: var(--text);
+}
+
+.rv-x {
+    width: 32px;
+    height: 32px;
+    border: 1px solid var(--line-2);
+    border-radius: 10px;
+    background: none;
+    color: var(--text-2);
+    font-size: 18px;
+    line-height: 1;
+    cursor: pointer;
+}
+
+.rv-sub {
+    margin: 6px 0 10px;
+    color: var(--text-3);
+    font-size: 12.5px;
+}
+
+.rv-toggle {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    margin-bottom: 10px;
+    color: var(--text-2);
+    font-size: 12.5px;
+    cursor: pointer;
+}
+
+.rv-toggle input {
+    width: 15px;
+    height: 15px;
+    accent-color: var(--accent);
+}
+
+.rv-list {
+    flex: 1 1 auto;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    padding-inline-end: 2px;
+}
+
+.rv-q {
+    padding: 11px 12px;
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    background: rgba(255, 255, 255, 0.02);
+}
+
+.rv-q.is-ok {
+    opacity: 0.72;
+}
+
+.rv-p {
+    margin: 0 0 8px;
+    color: var(--text);
+    font-size: 13.5px;
+    line-height: 1.7;
+}
+
+.rv-line {
+    display: flex;
+    gap: 8px;
+    margin: 0 0 4px;
+    font-size: 12.5px;
+    line-height: 1.7;
+}
+
+.rv-line span {
+    flex: 0 0 auto;
+    color: var(--text-3);
+}
+
+.rv-line b {
+    font-weight: 600;
+    color: var(--text-2);
+}
+
+.rv-line b.is-bad {
+    color: #e08b8b;
+}
+
+.rv-line b.is-good {
+    color: var(--accent);
+}
+
+.rv-note {
+    margin: 6px 0 0;
+    color: var(--text-3);
+    font-size: 12px;
+    line-height: 1.7;
+}
+
+.rv-empty {
+    margin: 8px 0;
+    color: var(--text-3);
+    font-size: 13px;
+    line-height: 1.7;
+}
+
+.view-account .ex .rv-link {
+    flex: 0 0 auto;
+    padding: 3px 9px;
+    border: 1px solid var(--line-2);
+    border-radius: 999px;
+    background: none;
+    color: var(--text-2);
+    font-family: inherit;
+    font-size: 11.5px;
+    cursor: pointer;
+}
+
+.view-ed .ed-acc {
+    border-bottom: 1px solid var(--line);
+}
+
+.view-ed .ed-acc .ed-row {
+    border-bottom: 0;
+}
+
+.view-ed .ed-acc.is-open .ed-row .ed-go {
+    color: var(--text-3);
+}
+
+.view-ed .ed-acc-acts {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 0 0 12px;
+}
+
+.view-ed .ed-acc-acts .linkbtn {
+    font-size: 12px;
+}
+
+/* بلوك طلبات استرجاع كلمة السر في أول خانة الحسابات */
+.view-ed .ed-resets {
+    margin: 0 0 18px;
+    padding: 0 0 4px;
+    border-bottom: 1px solid var(--line);
+}
+
+.view-ed .ed-resets .ed-reset-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 0;
+    border-bottom: 1px solid var(--line);
+}
+
+.view-ed .ed-resets .ed-reset-row:last-child {
+    border-bottom: 0;
+    padding-bottom: 6px;
+}
+
+.view-ed .ed-resets .linkbtn {
+    flex: 0 0 auto;
+    font-size: 12px;
+}
+
+.view-ed .ed-resets .ed-reset-row {
+    flex-wrap: wrap;
+}
+
+.view-ed .ed-resets .pw-inline {
+    flex: 1 0 100%;
+    margin-top: 0;
+}
+
+.view-ed .ed-resets .ed-hint {
+    padding-bottom: 6px;
+}
+
+/* سطر الباسورد: المقنّع أو المكشوف، وزرار الإظهار/الإخفاء جنبه */
+.view-ed .ed-pw {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+    padding: 0 0 8px;
+}
+
+.view-ed .ed-pw-v {
+    font-size: 12px;
+    color: var(--text-3);
+    direction: rtl;
+    unicode-bidi: isolate;
+}
+
+.view-ed .ed-pw-plain {
+    display: inline-block;
+    font-family: inherit;
+    font-size: 12.5px;
+    font-weight: 600;
+    color: var(--text);
+    letter-spacing: 0.02em;
+    direction: ltr;
+    unicode-bidi: isolate;
+}
+
+.view-ed .ed-pw-btn {
+    padding: 0;
+    font-size: 12px;
+}
+
+.view-ed .ed-pw-btn[disabled] {
+    opacity: 0.55;
+    cursor: default;
+}
+
+.view-ed .ed-pw-err {
+    margin: -2px 0 8px;
+    font-size: 11.5px;
+    color: var(--text);
+}
+
+.view-ed .ed-grades {
+    padding: 4px 0 16px;
+}
+
+.view-ed .ed-grades .res-grp {
+    margin-top: 12px;
+}
+
+.view-ed .ed-grades .res-grp:first-child {
+    margin-top: 0;
+}
+
+.view-ed .ed-media-form select.ed-in {
+    appearance: none;
+    padding: 10px 2px;
+    background: none;
+    color: var(--text);
+}
+
+.view-ed .ed-media-form select.ed-in option {
+    background: #1d1613;
+    color: var(--text);
+}
+
+/* درجات المستخدم داخل قسم الحسابات */
+.view-ed .ed-grades .res-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 10px 0;
+    border-bottom: 1px solid var(--line);
+    direction: rtl;
+}
+
+.view-ed .ed-grades .res-row:last-child {
+    border-bottom: 0;
+    padding-bottom: 0;
+}
+
+.view-ed .ed-grades .res-t {
+    flex: 1 1 auto;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.view-ed .ed-grades .res-ex {
+    font-size: 13px;
+    line-height: 1.55;
+    color: var(--text);
+}
+
+.view-ed .ed-grades .res-meta {
+    font-size: 11.5px;
+    color: var(--text-3);
+}
+
+.view-ed .ed-grades .res-n {
+    flex: 0 0 auto;
+    font-family: var(--font-display);
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--text);
+    font-variant-numeric: tabular-nums;
+}
+
+.view-ed .ed-grades .res-acc {
+    margin: 14px 0 2px;
+    font-size: 12.5px;
+    font-weight: 600;
+    color: var(--accent);
+}
+
+/* زرار الرجوع العام في الهيدر: جنب زرار القائمة، بلون النعناع، ومساحة لمس ٤٤ */
+.nav-back {
+    display: none;
+    align-items: center;
+    justify-content: center;
+    width: 44px;
+    height: 44px;
+    padding: 0;
+    border: 1px solid transparent;
+    border-radius: 12px;
+    background: none;
+    color: var(--accent);
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+    transition: color var(--dur-1) var(--e-out), background-color var(--dur-1) var(--e-out), transform var(--dur-1) var(--e-out);
+}
+
+.nav-back.is-on {
+    display: inline-flex;
+}
+
+.nav-back:hover {
+    color: var(--accent-strong);
+    background: var(--accent-soft);
+}
+
+.nav-back:active {
+    transform: scale(0.96);
+    transition: transform var(--dur-1) var(--e-out);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .nav-back:active {
+        transform: none !important;
+    }
+}
+
+/* زخرفة المادة: علامة مائية في الركن الشمال تحت، بتخرج برة الكارت شوية.
+   ملهاش أي تأثير على ارتفاع الكارت ولا على مكان أي عنصر جواه. */
+.view-mat .row .row-motif {
+    position: absolute;
+    inset-inline-end: 0;
+    top: 0;
+    bottom: 0;
+    width: 74px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--accent);
+    opacity: 0.17;
+    pointer-events: none;
+    z-index: 0;
+}
+
+.view-mat .row .row-motif svg {
+    display: block;
+    width: 70px;
+    height: 70px;
+}
+
+.view-mat .row .txt,
+.view-mat .row .go {
+    position: relative;
+    z-index: 1;
+}
+
+/* عمود الزخرفة على شمال الكارت: الكارت بيسيب ٧٤px للرسمة، والزرار يقف جنبها */
+.view-mat .row {
+    padding-inline-end: 74px;
+}
+
+/* ---------- زخرفة كارت المادة: سلسلة معينات على الحواف الأربعة ----------
+   سلسلة معينات متشابكة جوّه الكارت على ٤px من الحافة، بتختفي بالتدريج عند ٣٠٪
+   من نص كل حافة، فالأركان هي المزخرفة ووسط الحواف فاضي.
+   كله background + mask على pseudo-elements: مفيش عنصر جديد، ولا تغيير في
+   الارتفاع، ولا في مساحة اللمس. التلاشي بـmask مش بتدرّج لوني، عشان مايبانش
+   أي banding على خلفية الكارت. */
+.view-mat .row::before,
+.view-mat .row::after {
+    content: "";
+    position: absolute;
+    pointer-events: none;
+    z-index: 0;
+}
+
+/* الحافة العلوية والسفلية */
+.view-mat .row::before {
+    inset: 4px 6px;
+    background-image: url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%2020%2010%27%20fill%3D%27none%27%20stroke%3D%27%237ec9b2%27%20stroke-opacity%3D%270.55%27%20stroke-width%3D%271.7%27%20stroke-linejoin%3D%27round%27%3E%3Cpath%20d%3D%27M5.5%201.2%2010.5%205%205.5%208.8%20.5%205z%27%2F%3E%3Cpath%20d%3D%27M14.5%201.2%2019.5%205%2014.5%208.8%209.5%205z%27%2F%3E%3C%2Fsvg%3E"), url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%2020%2010%27%20fill%3D%27none%27%20stroke%3D%27%237ec9b2%27%20stroke-opacity%3D%270.55%27%20stroke-width%3D%271.7%27%20stroke-linejoin%3D%27round%27%3E%3Cpath%20d%3D%27M5.5%201.2%2010.5%205%205.5%208.8%20.5%205z%27%2F%3E%3Cpath%20d%3D%27M14.5%201.2%2019.5%205%2014.5%208.8%209.5%205z%27%2F%3E%3C%2Fsvg%3E");
+    background-repeat: repeat-x, repeat-x;
+    background-size: 20px 10px, 20px 10px;
+    background-position: left top, left bottom;
+    -webkit-mask-image: linear-gradient(to right, #000, transparent 30%, transparent 70%, #000);
+    mask-image: linear-gradient(to right, #000, transparent 30%, transparent 70%, #000);
+}
+
+/* الحافة اليمين والشمال */
+.view-mat .row::after {
+    inset: 6px 4px;
+    background-image: url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%2010%2020%27%20fill%3D%27none%27%20stroke%3D%27%237ec9b2%27%20stroke-opacity%3D%270.55%27%20stroke-width%3D%271.7%27%20stroke-linejoin%3D%27round%27%3E%3Cpath%20d%3D%27M1.2%205.5%205%2010.5%208.8%205.5%205%20.5z%27%2F%3E%3Cpath%20d%3D%27M1.2%2014.5%205%2019.5%208.8%2014.5%205%209.5z%27%2F%3E%3C%2Fsvg%3E"), url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%2010%2020%27%20fill%3D%27none%27%20stroke%3D%27%237ec9b2%27%20stroke-opacity%3D%270.55%27%20stroke-width%3D%271.7%27%20stroke-linejoin%3D%27round%27%3E%3Cpath%20d%3D%27M1.2%205.5%205%2010.5%208.8%205.5%205%20.5z%27%2F%3E%3Cpath%20d%3D%27M1.2%2014.5%205%2019.5%208.8%2014.5%205%209.5z%27%2F%3E%3C%2Fsvg%3E");
+    background-repeat: repeat-y, repeat-y;
+    background-size: 10px 20px, 10px 20px;
+    background-position: left top, right top;
+    -webkit-mask-image: linear-gradient(to bottom, #000, transparent 30%, transparent 70%, #000);
+    mask-image: linear-gradient(to bottom, #000, transparent 30%, transparent 70%, #000);
+}
+
+/* ---------- الكارت نفسه هو الزرار ----------
+   شيلنا الزرار الكبير، ومكانه رجع لعمود النص، وبقى فيه شيفرون صغير بيقول
+   الحالة: دايرة نعناع خفيفة = فيه تقدّم تكمّل منه، شيفرون باهت = مسجّل ولسه
+   مبدأش، شيفرون رمادي + كلمة «اشتراك» = مش مشترك. */
+.view-mat .row {
+    cursor: pointer;
+}
+
+.view-mat .row .txt {
+    flex: 1 1 auto;
+}
+
+.view-mat .row .row-cta {
+    flex: 0 0 auto;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    position: relative;
+    z-index: 1;
+}
+
+.view-mat .row .chev {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 26px;
+    height: 26px;
+    border-radius: 999px;
+    color: var(--accent);
+}
+
+.view-mat .row .chev svg {
+    display: block;
+    width: 15px;
+    height: 15px;
+}
+
+/* فيه تقدّم: دايرة نعناع خفيفة ورا الشيفرون */
+.view-mat .row .chev.is-live {
+    background: rgba(126, 201, 178, 0.14);
+    color: var(--accent);
+}
+
+/* مسجّل ولسه مبدأش */
+.view-mat .row .chev.is-open {
+    color: rgba(126, 201, 178, 0.62);
+}
+
+/* مش مشترك */
+.view-mat .row .chev.is-off {
+    color: var(--text-3);
+    opacity: 0.85;
+}
+
+.view-mat .row .cta-txt {
+    font-size: 11.5px;
+    font-weight: 500;
+    color: var(--text-3);
+    line-height: 1;
+}
+
+/* ---------- إحساس الكارت: توهج نعناع خفيف ورفعة صغيرة ----------
+   الماوس: توهج + رفعة ٢px على ١٥٠ms. اللمس: نسخة أخف (رفعة ١px وتوهج أهدى)
+   على ٩٠ms. من غير scale، ومن غير حركة طويلة. */
+.view-mat .row {
+    transition:
+        transform var(--dur-2) var(--e-out),
+        box-shadow var(--dur-2) var(--e-out),
+        border-color var(--dur-2) var(--e-out),
+        filter var(--dur-1) var(--e-out),
+        background-color var(--dur-1) var(--e-out);
+}
+
+@media (hover: hover) and (pointer: fine) {
+    .view-mat .row:hover {
+        transform: translateY(-2px);
+        border-color: rgba(126, 201, 178, 0.2);
+        box-shadow:
+            0 9px 22px -16px rgba(126, 201, 178, 0.55),
+            0 3px 10px -8px rgba(0, 0, 0, 0.6);
+    }
+}
+
+.view-mat .row:active {
+    transform: translateY(-1px) scale(0.995);
+    border-color: rgba(126, 201, 178, 0.16);
+    box-shadow:
+        0 5px 14px -12px rgba(126, 201, 178, 0.45),
+        0 2px 6px -6px rgba(0, 0, 0, 0.55);
+    filter: brightness(0.97);
+    transition:
+        transform var(--dur-1) var(--e-out),
+        box-shadow var(--dur-1) var(--e-out),
+        border-color var(--dur-1) var(--e-out),
+        filter var(--dur-1) var(--e-out);
+}
+
+/* كيبورد */
+.view-mat .row:focus-visible {
+    outline: 2px solid rgba(126, 201, 178, 0.85);
+    outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .view-mat .row {
+        transition: border-color var(--dur-1) var(--e-out), background-color var(--dur-1) var(--e-out);
+    }
+
+    .view-mat .row:hover,
+    .view-mat .row:active {
+        transform: none !important;
+    }
+}
+
+/* ---------- ٢٥. اسم المادة والسطر اللي تحته ---------- */
+/* الاسم بياخد وزن أكبر من غير ما يزحم أطول اسم («المغرب والأندلس»)، والسطر الصغير
+   بيفضل تاني في الترتيب: لونه أعلى شوية من الأول، ومقاسه أصغر من الاسم بكتير.
+   النقطة بين الأرقام بقت عنصر مقصود بمسافة متساوية على الجانبين، مش مسافة عادية. */
+.view-mat .row .nm {
+    font-size: 16.5px;
+    font-weight: 700;
+    line-height: 1.4;
+}
+
+.view-mat .row .meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    column-gap: 7px;
+    row-gap: 1px;
+    margin-top: 4px;
+    color: var(--text-2);
+    font-family: var(--font-body);
+    font-size: 12px;
+    font-weight: 400;
+    line-height: 1.5;
+}
+
+.view-mat .row .meta .mi {
+    display: inline-block;
+    white-space: nowrap;
+}
+
+.view-mat .row .meta .msep {
+    color: rgba(246, 239, 231, 0.24);
+    font-size: 11px;
+    line-height: 1;
+}
+
+@media (max-width: 899px) {
+    .view-mat .row .nm {
+        font-size: 15.5px;
+    }
+}
+
+/* ---------- ١٠. الإعدادات ----------
+   نفس لغة المواد: نفس السطح، نفس الحواف، نفس النعناع.
+   مفيش أي لون جديد، وكله من متغيرات style.css. */
+
+.view-set .seg {
+    max-width: none;
+    margin-bottom: 14px;
+}
+
+.set-card {
+    padding: 15px 16px 16px;
+    margin-bottom: 10px;
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    background: var(--surface-flat);
+}
+
+.set-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 12px;
+}
+
+.set-t {
+    font-family: var(--font-display);
+    font-size: 14.5px;
+    font-weight: 700;
+    color: var(--text);
+}
+
+.set-field {
+    margin-bottom: 12px;
+}
+
+.set-field:last-child {
+    margin-bottom: 0;
+}
+
+.set-l {
+    display: block;
+    margin-bottom: 6px;
+    color: var(--text-2);
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.set-in {
+    display: block;
+    width: 100%;
+    height: 44px;
+    padding: 0 13px;
+    border: 1px solid var(--line-2);
+    border-radius: 11px;
+    background: var(--surface-2);
+    color: var(--text);
+    font: inherit;
+    font-family: var(--font-body);
+    font-size: 14.5px;
+    -webkit-appearance: none;
+    appearance: none;
+    transition: border-color var(--speed) var(--ease), background-color var(--speed) var(--ease);
+}
+
+.set-in:focus {
+    border-color: var(--accent-line);
+    background: var(--surface-3);
+    outline: none;
+}
+
+.set-in.is-bad,
+.set-in.is-bad:focus {
+    border-color: var(--danger-line);
+    background: var(--danger-soft);
+}
+
+.set-note {
+    margin: 7px 0 0;
+    color: var(--text-3);
+    font-size: 11.5px;
+    line-height: 1.6;
+}
+
+.set-err {
+    margin: 7px 0 0;
+    color: var(--danger);
+    font-size: 11.5px;
+    font-weight: 600;
+    line-height: 1.5;
+}
+
+.set-act {
+    display: flex;
+    justify-content: flex-start;
+    margin-top: 14px;
+}
+
+.set-save {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 42px;
+    padding: 0 20px;
+    border: 1px solid var(--accent);
+    border-radius: 999px;
+    background: var(--accent);
+    color: var(--accent-ink);
+    font: inherit;
+    font-family: var(--font-body);
+    font-size: 13.5px;
+    font-weight: 700;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+    transition: background-color var(--speed) var(--ease), border-color var(--speed) var(--ease);
+}
+
+.set-save:hover {
+    background: var(--accent-strong);
+    border-color: var(--accent-strong);
+}
+
+.set-save:active {
+    background: var(--accent);
+}
+
+.set-opts {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.set-opt {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    align-items: center;
+    gap: 2px 10px;
+    width: 100%;
+    padding: 12px 14px;
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    background: var(--surface-2);
+    color: var(--text);
+    font: inherit;
+    font-family: var(--font-body);
+    text-align: start;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+    transition: border-color var(--speed) var(--ease), background-color var(--speed) var(--ease);
+}
+
+.set-opt:hover {
+    background: var(--surface-3);
+    border-color: var(--line-2);
+}
+
+.set-opt.is-on,
+.set-opt.is-on:hover {
+    border-color: var(--accent-line);
+    background: var(--accent-soft);
+}
+
+.set-opt-t {
+    grid-column: 1;
+    grid-row: 1;
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--text);
+}
+
+.set-opt-t.is-kufi {
+    font-family: var(--font-display);
+}
+
+.set-opt-s {
+    grid-column: 1;
+    grid-row: 2;
+    color: var(--text-3);
+    font-size: 11.5px;
+    line-height: 1.5;
+}
+
+.set-tick {
+    grid-column: 2;
+    grid-row: 1 / span 2;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 21px;
+    height: 21px;
+    border: 1px solid var(--line-2);
+    border-radius: 999px;
+    color: transparent;
+}
+
+.set-opt.is-on .set-tick {
+    border-color: var(--accent);
+    background: var(--accent);
+    color: var(--accent-ink);
+}
+
+@media (max-width: 380px) {
+    .set-card {
+        padding: 14px 14px 15px;
+    }
+}
+
+/* ---------- ١١. تفضيلات العرض ----------
+   بتتقرا من خصائص على <html>، وبتتحفظ على الجهاز في exam-ui-v1. */
+
+html[data-ui-font="kufi"] {
+    --font-body: "Noto Kufi Arabic", "Noto Sans Arabic", "Segoe UI", system-ui, -apple-system, Tahoma, Arial, sans-serif;
+}
+
+/* حجم النص: بيكبّر عمود المحتوى كله زي زووم المتصفح، فالخط والمسافات بيكبروا مع بعض */
+html[data-ui-size="l"] .page {
+    zoom: 1.08;
+}
+
+html[data-ui-size="xl"] .page {
+    zoom: 1.16;
+}
+
+/* أقل حركة: الحركات والانتقالات بتتقفل، والفتحة نفسها بتتخطى من views.js */
+html[data-ui-motion="reduced"] *,
+html[data-ui-motion="reduced"] *::before,
+html[data-ui-motion="reduced"] *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+    scroll-behavior: auto !important;
+}
+
+.set-ok {
+    margin: 0;
+    margin-inline-end: auto;
+    color: var(--accent);
+    font-size: 12px;
+    font-weight: 600;
+    line-height: 1.5;
+}
+
+.set-act {
+    gap: 12px;
+    align-items: center;
+    flex-wrap: wrap;
+}
+
+.set-save[disabled] {
+    opacity: 0.6;
+    cursor: default;
+}
+
+.set-opt.is-off,
+.set-opt.is-off:hover {
+    background: var(--surface-2);
+    border-color: var(--line);
+    cursor: default;
+    opacity: 0.55;
+}
+
+.set-opt.is-off .set-opt-t {
+    color: var(--text-2);
+}
+
+.set-badge {
+    grid-column: 2;
+    grid-row: 1 / span 2;
+    padding: 3px 9px;
+    border: 1px solid var(--line-2);
+    border-radius: 999px;
+    color: var(--text-3);
+    font-size: 10.5px;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+/* ---------- ١٣. الإشعارات ----------
+   الجرس في الشريط العلوي جنب زرار القائمة، وبادج صغير بعدد الجديد،
+   ولوحة بتنزل تحته بنفس لغة الدرج: نفس السطح ونفس الحواف ونفس النعناع. */
+
+.notif-btn {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 44px;
+    height: 44px;
+    padding: 0;
+    border: 1px solid rgba(244, 236, 227, 0.34);
+    border-radius: 11px;
+    background: rgba(255, 255, 255, 0.09);
+    color: var(--text);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06);
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+    transition: background-color var(--speed) var(--ease), color var(--speed) var(--ease),
+        border-color var(--speed) var(--ease);
+}
+
+.notif-btn:hover {
+    background: rgba(255, 255, 255, 0.14);
+    border-color: var(--accent-line);
+    color: var(--text);
+}
+
+.notif-btn:active {
+    background: rgba(255, 255, 255, 0.18);
+}
+
+.notif-btn:focus-visible {
+    border-radius: 11px;
+}
+
+.notif-badge {
+    position: absolute;
+    top: -6px;
+    inset-inline-end: -6px;
+    min-width: 18px;
+    height: 18px;
+    padding: 0 5px;
+    border-radius: 999px;
+    background: var(--accent);
+    color: var(--accent-ink);
+    font-family: var(--font-body);
+    font-size: 11px;
+    font-weight: 700;
+    line-height: 18px;
+    text-align: center;
+    box-shadow: 0 0 0 2px var(--surface-flat);
+}
+
+/* الجرس في الشريط العلوي جنب زرار القائمة، مش في نص الشريط:
+   الجرس بياخد المساحة الفاضية فيقعد على الطرف، والقائمة تيجي بعده
+   بلزقة ١٢px العادية من غير ما تزحزح البراند. */
+.topbar .notif-btn {
+    margin-inline-start: auto;
+}
+
+.notif-panel {
+    position: fixed;
+    z-index: 70;
+    top: 66px;
+    inset-inline-end: 12px;
+    display: flex;
+    flex-direction: column;
+    width: min(360px, calc(100vw - 24px));
+    max-height: 66vh;
+    border: 1px solid var(--line-2);
+    border-radius: 16px;
+    background: var(--surface-flat);
+    box-shadow: var(--shadow-3);
+    overflow: hidden;
+}
+
+/* hidden لوحده مش كفاية: display:flex بتتغلب عليه، فاللوحة كانت بتفضل ظاهرة
+   على الشاشة حتى وهي «مقفولة». السطر ده بيرجّع القفل الحقيقي. */
+.notif-panel[hidden] {
+    display: none;
+}
+
+.notif-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 12px 14px;
+    border-bottom: 1px solid var(--line);
+}
+
+.notif-t {
+    font-family: var(--font-display);
+    font-size: 14.5px;
+    font-weight: 700;
+    color: var(--text);
+}
+
+.notif-x {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 28px;
+    height: 28px;
+    padding: 0;
+    border: 0;
+    border-radius: 8px;
+    background: none;
+    color: var(--text-3);
+    font-size: 20px;
+    line-height: 1;
+    cursor: pointer;
+}
+
+.notif-x:hover {
+    background: var(--surface-3);
+    color: var(--text);
+}
+
+.notif-list {
+    overflow-y: auto;
+    min-height: 0;
+    padding: 4px 0 8px;
+    scrollbar-width: thin;
+}
+
+/* لما يبقى فيه صف تحت السكة: تدرّج خفيف بدل صف مقطوع في نصه */
+.notif-panel.has-more .notif-list {
+    -webkit-mask-image: linear-gradient(to bottom, #000 0, #000 calc(100% - 30px), transparent 100%);
+    mask-image: linear-gradient(to bottom, #000 0, #000 calc(100% - 30px), transparent 100%);
+}
+
+.notif-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    padding: 11px 14px;
+}
+
+.notif-item + .notif-item {
+    border-top: 1px solid var(--line);
+}
+
+.notif-dot {
+    flex: 0 0 auto;
+    width: 6px;
+    height: 6px;
+    margin-top: 8px;
+    border-radius: 999px;
+    background: var(--accent);
+}
+
+.notif-line {
+    font-size: 13.5px;
+    line-height: 1.6;
+    color: var(--text);
+}
+
+/* الجرس في الشريط الجانبي (شاشات ٩٠٠ وأكبر، الشريط العلوي مختفي هناك) */
+.notif-btn.is-side {
+    width: 100%;
+    height: auto;
+    min-height: 44px;
+    justify-content: flex-start;
+    gap: 9px;
+    margin-top: auto;
+    padding: 11px 12px;
+    border: 1px solid rgba(244, 236, 227, 0.34);
+    border-radius: 11px;
+    background: rgba(255, 255, 255, 0.09);
+    color: var(--text);
+    font-family: var(--font-body);
+    font-size: 13.5px;
+    font-weight: 600;
+}
+
+.notif-btn.is-side:hover {
+    background: rgba(255, 255, 255, 0.14);
+    border-color: var(--accent-line);
+    color: var(--text);
+}
+
+.notif-btn.is-side .notif-btn-t {
+    flex: 1 1 auto;
+    text-align: start;
+}
+
+.notif-btn.is-side .notif-badge {
+    position: static;
+    inset: auto;
+    box-shadow: none;
+}
+
+.notif-empty {
+    margin: 0;
+    padding: 24px 14px;
+    text-align: center;
+    color: var(--text-3);
+    font-size: 13px;
+}
+
+/* ---------- عارض الكتاب ----------
+   الطبقة اللي بتفتح لما الطالب يدوس على كتاب: عارض جوّه الصفحة، وفوقه
+   زرار يفتحه في عارض المتصفح اللي بيشتغل على أي موبايل. */
+.bk-sheet {
+    position: fixed;
+    inset: 0;
+    z-index: 90;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 12px;
+    background: rgba(4, 3, 2, 0.82);
+    -webkit-backdrop-filter: blur(4px);
+    backdrop-filter: blur(4px);
+}
+
+.bk-sheet[hidden] {
+    display: none;
+}
+
+.bk-card {
+    display: flex;
+    flex-direction: column;
+    width: min(720px, 100%);
+    height: min(88vh, 100%);
+    overflow: hidden;
+    border: 1px solid var(--line-2);
+    border-radius: 16px;
+    background: var(--surface-flat);
+    box-shadow: var(--shadow-3);
+}
+
+.bk-head {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 12px;
+    border-bottom: 1px solid var(--line);
+}
+
+.bk-t {
+    flex: 1 1 auto;
+    font-family: var(--font-display);
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--text);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.bk-sz {
+    font-family: var(--font-body);
+    font-size: 12px;
+    color: var(--text-3);
+}
+
+.bk-x {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 30px;
+    height: 30px;
+    padding: 0;
+    border: 0;
+    border-radius: 8px;
+    background: none;
+    color: var(--text-3);
+    font-size: 20px;
+    line-height: 1;
+    cursor: pointer;
+}
+
+.bk-body {
+    position: relative;
+    flex: 1 1 auto;
+    min-height: 0;
+    background: #0b0806;
+}
+
+.bk-frame {
+    width: 100%;
+    height: 100%;
+    border: 0;
+    background: #0b0806;
+}
+
+.bk-spin {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #0b0806;
+}
+
+.bk-spin[hidden] {
+    display: none;
+}
+
+.bk-spin span {
+    width: 26px;
+    height: 26px;
+    border: 2px solid rgba(126, 201, 178, 0.25);
+    border-top-color: var(--accent);
+    border-radius: 999px;
+    animation: bkSpin 0.8s linear infinite;
+}
+
+@keyframes bkSpin {
+    to { transform: rotate(360deg); }
+}
+
+.bk-foot {
+    display: flex;
+    gap: 8px;
+    padding: 10px 12px;
+    border-top: 1px solid var(--line);
+}
+
+.bk-open,
+.bk-dl {
+    flex: 1 1 auto;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 9px 12px;
+    border: 1px solid var(--line-2);
+    border-radius: 10px;
+    background: var(--surface-2);
+    color: var(--text-2);
+    font-family: var(--font-body);
+    font-size: 13px;
+    font-weight: 600;
+    text-decoration: none;
+}
+
+.bk-open {
+    border-color: var(--accent);
+    background: var(--accent);
+    color: var(--accent-ink);
+}
+
+/* شارة حجم الكتاب على الكارت */
+.book .bk-chip {
+    flex: 0 0 auto;
+    align-self: center;
+    justify-self: start;
+    width: max-content;
+    max-width: max-content;
+    margin-inline-start: 8px;
+    display: inline-flex;
+    align-items: center;
+    padding: 2px 8px;
+    border: 1px solid var(--line-2);
+    border-radius: 999px;
+    background: var(--surface-3);
+    color: var(--text-3);
+    font-family: var(--font-body);
+    font-size: 11px;
+    font-weight: 600;
+}
+
+/* ==========================================================================
+   شاشة الافتتاح: نسختين، بيتختار بينهم من INTRO_LOOK في views.js.
+   كل حاجة مرسومة من موتيف الموقع نفسه (شبكة المعين النعناعية) بتدرّجات CSS
+   وحدود، مفيش صور ومفيش أي تحميل، فالشاشة الأولى على الداتا مابتتقلش.
+   ========================================================================== */
+
+.intro {
+    gap: 26px;
+}
+
+.intro-frame {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+}
+
+/* الاسم والخط: كتلة واحدة أوسع شوية عن الأصل */
+.intro-lock {
+    gap: 12px;
+}
+
+.intro-name {
+    font-size: 28px;
+    text-shadow: 0 0 26px rgba(126, 201, 178, 0.18);
+}
+
+/* ---------- A: طابع رسمي هادي — ختم دائري حوالين العلامة ---------- */
+.intro.look-a::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background-image:
+        repeating-linear-gradient(45deg, rgba(126, 201, 178, 0.16) 0 1px, transparent 1px 22px),
+        repeating-linear-gradient(-45deg, rgba(126, 201, 178, 0.16) 0 1px, transparent 1px 22px),
+        radial-gradient(46% 30% at 50% 46%, rgba(126, 201, 178, 0.13), transparent 74%);
+    -webkit-mask-image: radial-gradient(58% 40% at 50% 47%, #000 6%, rgba(0, 0, 0, 0.6) 44%, transparent 80%);
+    mask-image: radial-gradient(58% 40% at 50% 47%, #000 6%, rgba(0, 0, 0, 0.6) 44%, transparent 80%);
+}
+
+/* الختم: حلقتين وشرطات في الاتجاهات الأربعة */
+.intro.look-a .intro-frame::before {
+    content: '';
+    position: absolute;
+    inset: -30px;
+    border-radius: 999px;
+    border: 1px solid rgba(126, 201, 178, 0.4);
+    background:
+        radial-gradient(closest-side, rgba(126, 201, 178, 0.2), rgba(126, 201, 178, 0.04) 62%, transparent 80%);
+    box-shadow:
+        inset 0 0 0 4px rgba(10, 7, 5, 0.94),
+        inset 0 0 0 5px rgba(126, 201, 178, 0.2),
+        0 0 46px -14px rgba(126, 201, 178, 0.55);
+}
+
+.intro.look-a .intro-frame::after {
+    content: '';
+    position: absolute;
+    inset: -30px;
+    border-radius: 999px;
+    pointer-events: none;
+    background-image:
+        linear-gradient(to bottom, rgba(126, 201, 178, 0.9), rgba(126, 201, 178, 0.9)),
+        linear-gradient(to bottom, rgba(126, 201, 178, 0.9), rgba(126, 201, 178, 0.9)),
+        linear-gradient(to left, rgba(126, 201, 178, 0.9), rgba(126, 201, 178, 0.9)),
+        linear-gradient(to left, rgba(126, 201, 178, 0.9), rgba(126, 201, 178, 0.9));
+    background-repeat: no-repeat;
+    background-size: 1px 9px, 1px 9px, 9px 1px, 9px 1px;
+    background-position:
+        center top, center bottom,
+        left center, right center;
+}
+
+/* ---------- B: زخرفة كاملة — إطار مرسوم بشرطات أركان ومعين حواليه ---------- */
+.intro.look-b::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background-image:
+        repeating-linear-gradient(45deg, rgba(126, 201, 178, 0.24) 0 1px, transparent 1px 16px),
+        repeating-linear-gradient(-45deg, rgba(126, 201, 178, 0.24) 0 1px, transparent 1px 16px),
+        radial-gradient(52% 36% at 50% 45%, rgba(126, 201, 178, 0.2), transparent 74%);
+    -webkit-mask-image: radial-gradient(76% 58% at 50% 45%, #000 24%, rgba(0, 0, 0, 0.55) 64%, transparent 94%);
+    mask-image: radial-gradient(76% 58% at 50% 45%, #000 24%, rgba(0, 0, 0, 0.55) 64%, transparent 94%);
+}
+
+.intro.look-b .intro-frame {
+    padding: 30px 34px;
+    border: 1px solid rgba(126, 201, 178, 0.5);
+    border-radius: 20px;
+    background:
+        radial-gradient(120% 100% at 50% 0%, rgba(126, 201, 178, 0.14), rgba(126, 201, 178, 0.03) 62%),
+        var(--bg-deep);
+    box-shadow:
+        inset 0 0 0 7px rgba(10, 7, 5, 0.94),
+        inset 0 0 0 8px rgba(126, 201, 178, 0.26),
+        0 0 60px -16px rgba(126, 201, 178, 0.6);
+}
+
+/* إطار تاني أوسع بخط رفيع، بيقرأ كإطار مزدوج مش كخط سايب */
+.intro.look-b .intro-frame::after {
+    content: '';
+    position: absolute;
+    inset: -17px;
+    border: 1px solid rgba(126, 201, 178, 0.3);
+    border-radius: 26px;
+    pointer-events: none;
+}
+
+/* شرطات الأركان: تمانية خطوط صغيرة، أربع زوايا */
+.intro.look-b .intro-frame::before {
+    content: '';
+    position: absolute;
+    inset: -13px;
+    border-radius: 30px;
+    pointer-events: none;
+    background-image:
+        linear-gradient(to left, rgba(126, 201, 178, 0.95), rgba(126, 201, 178, 0.95)),
+        linear-gradient(to bottom, rgba(126, 201, 178, 0.95), rgba(126, 201, 178, 0.95)),
+        linear-gradient(to right, rgba(126, 201, 178, 0.95), rgba(126, 201, 178, 0.95)),
+        linear-gradient(to bottom, rgba(126, 201, 178, 0.95), rgba(126, 201, 178, 0.95)),
+        linear-gradient(to right, rgba(126, 201, 178, 0.95), rgba(126, 201, 178, 0.95)),
+        linear-gradient(to top, rgba(126, 201, 178, 0.95), rgba(126, 201, 178, 0.95)),
+        linear-gradient(to left, rgba(126, 201, 178, 0.95), rgba(126, 201, 178, 0.95)),
+        linear-gradient(to top, rgba(126, 201, 178, 0.95), rgba(126, 201, 178, 0.95));
+    background-repeat: no-repeat;
+    background-size: 24px 2px, 2px 24px, 24px 2px, 2px 24px, 24px 2px, 2px 24px, 24px 2px, 2px 24px;
+    background-position:
+        left top, left top,
+        right top, right top,
+        left bottom, left bottom,
+        right bottom, right bottom;
+}
+
+/* الخط تحت الاسم أطول، وبينتهي بمعين صغير */
+.intro.look-b .intro-rule {
+    position: relative;
+    height: 3px;
+    background: linear-gradient(to left, var(--accent) 0%, rgba(126, 201, 178, 0.65) 60%, rgba(126, 201, 178, 0.05) 100%);
+}
+
+.intro.look-b .intro-rule::after {
+    content: '';
+    position: absolute;
+    top: 50%;
+    inset-inline-end: -12px;
+    width: 7px;
+    height: 7px;
+    margin-top: -4px;
+    transform: rotate(45deg);
+    border: 1px solid rgba(126, 201, 178, 0.9);
+    background: var(--bg-deep);
+}
+
+/* على الشاشات الكبيرة الزخرفة بتكبر شوية مع المحتوى */
+@media (min-width: 900px) {
+    .intro-name { font-size: 32px; }
+    .intro.look-a .intro-frame::before,
+    .intro.look-a .intro-frame::after { inset: -38px; }
+    .intro.look-b .intro-frame { padding: 38px 44px; }
+}
+
+/* ==========================================================================
+   توهج أقوى + إطار الافتتاحية على شاشة الدخول
+   ========================================================================== */
+
+/* هالة أوسع حوالين العلامة في الافتتاحية، ثابتة من غير أي أنيميشن */
+.intro.look-b::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background:
+        radial-gradient(30% 22% at 50% 46%, rgba(126, 201, 178, 0.5), rgba(126, 201, 178, 0.18) 46%, transparent 74%),
+        radial-gradient(58% 40% at 50% 46%, rgba(126, 201, 178, 0.24), rgba(126, 201, 178, 0.06) 55%, transparent 82%);
+}
+
+.intro.look-b .intro-frame {
+    box-shadow:
+        inset 0 0 0 7px rgba(10, 7, 5, 0.94),
+        inset 0 0 0 8px rgba(126, 201, 178, 0.3),
+        0 0 40px -6px rgba(126, 201, 178, 0.55),
+        0 0 90px -10px rgba(126, 201, 178, 0.45);
+}
+
+/* ---------- شاشة الدخول ---------- */
+/* شبكة المعين خلف الشاشة، مقصوصة قبل الكارت عشان النص يفضل مقروء */
+body:has(.body-auth) .page::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    background-image:
+        repeating-linear-gradient(45deg, rgba(126, 201, 178, 0.15) 0 1px, transparent 1px 18px),
+        repeating-linear-gradient(-45deg, rgba(126, 201, 178, 0.15) 0 1px, transparent 1px 18px);
+    -webkit-mask-image: radial-gradient(85% 34% at 82% 4%, #000 0%, rgba(0, 0, 0, 0.45) 48%, transparent 76%);
+    mask-image: radial-gradient(85% 34% at 82% 4%, #000 0%, rgba(0, 0, 0, 0.45) 48%, transparent 76%);
+}
+
+/* هالة نعناعية حوالين العلامة، بعيدة عن الفورم */
+body:has(.body-auth) .masthead {
+    position: relative;
+    isolation: isolate;
+}
+
+body:has(.body-auth) .masthead::before {
+    content: '';
+    position: absolute;
+    inset: -46px 0 -34px;
+    z-index: -1;
+    pointer-events: none;
+    background:
+        radial-gradient(34% 58% at 86% 46%, rgba(126, 201, 178, 0.46), rgba(126, 201, 178, 0.14) 48%, transparent 74%),
+        radial-gradient(58% 86% at 86% 46%, rgba(126, 201, 178, 0.18), transparent 80%);
+}
+
+/* الإطار حوالين علامة الكتاب: نفس إطار الافتتاحية بمقاس الشاشة */
+.auth-seal {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 10px;
+    margin: -10px -10px -10px 0;
+    border: 1px solid rgba(126, 201, 178, 0.5);
+    border-radius: 14px;
+    background:
+        radial-gradient(120% 100% at 50% 0%, rgba(126, 201, 178, 0.16), rgba(126, 201, 178, 0.03) 62%),
+        var(--bg-deep);
+    box-shadow:
+        inset 0 0 0 4px rgba(10, 7, 5, 0.94),
+        inset 0 0 0 5px rgba(126, 201, 178, 0.28),
+        0 0 26px -6px rgba(126, 201, 178, 0.7);
+}
+
+.auth-seal::after {
+    content: '';
+    position: absolute;
+    inset: -8px;
+    border: 1px solid rgba(126, 201, 178, 0.28);
+    border-radius: 19px;
+    pointer-events: none;
+}
+
+.auth-seal::before {
+    content: '';
+    position: absolute;
+    inset: -11px;
+    border-radius: 22px;
+    pointer-events: none;
+    background-image:
+        linear-gradient(to left, rgba(126, 201, 178, 0.9), rgba(126, 201, 178, 0.9)),
+        linear-gradient(to bottom, rgba(126, 201, 178, 0.9), rgba(126, 201, 178, 0.9)),
+        linear-gradient(to right, rgba(126, 201, 178, 0.9), rgba(126, 201, 178, 0.9)),
+        linear-gradient(to bottom, rgba(126, 201, 178, 0.9), rgba(126, 201, 178, 0.9)),
+        linear-gradient(to right, rgba(126, 201, 178, 0.9), rgba(126, 201, 178, 0.9)),
+        linear-gradient(to top, rgba(126, 201, 178, 0.9), rgba(126, 201, 178, 0.9)),
+        linear-gradient(to left, rgba(126, 201, 178, 0.9), rgba(126, 201, 178, 0.9)),
+        linear-gradient(to top, rgba(126, 201, 178, 0.9), rgba(126, 201, 178, 0.9));
+    background-repeat: no-repeat;
+    background-size: 14px 2px, 2px 14px, 14px 2px, 2px 14px, 14px 2px, 2px 14px, 14px 2px, 2px 14px;
+    background-position:
+        left top, left top,
+        right top, right top,
+        left bottom, left bottom,
+        right bottom, right bottom;
+}
+
+/* العلامة نفسها بتصغر شوية عشان الإطار مايكبرش الهيدر */
+.auth-seal .auth-logo {
+    width: 46px;
+    height: 46px;
+    margin: 0;
+}
+
+@media (max-width: 899px) {
+    .auth-seal .auth-logo { width: 42px; height: 42px; }
+}
+
+/* ==========================================================================
+   الاسم: تدرّج نعناعي خفيف جوه الحروف + هالة، وبيتقفل مع العلامة والخط
+   ========================================================================== */
+
+.intro-name,
+body:has(.body-auth) .title-ink {
+    background-image: linear-gradient(180deg, #fffdfa 0%, #f2fffb 34%, #9fdfcc 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    -webkit-text-fill-color: transparent;
+    text-shadow: 0 0 22px rgba(126, 201, 178, 0.34), 0 0 48px rgba(126, 201, 178, 0.18);
+    font-weight: 700;
+    letter-spacing: 0;
+}
+
+/* لو المتصفح مابيدعمش القص على الحروف، الاسم بيرجع أبيض عادي */
+@supports not ((-webkit-background-clip: text) or (background-clip: text)) {
+    .intro-name,
+    body:has(.body-auth) .title-ink {
+        color: var(--text);
+        -webkit-text-fill-color: currentColor;
+        background-image: none;
+    }
+}
+
+/* قفل الاسم مع العلامة: مسافة أقل، والخط أقرب للاسم */
+.intro {
+    gap: 18px;
+}
+
+.intro-lock {
+    gap: 9px;
+}
+
+/* الخط تحت الاسم: أطول شوية وبيرمش من النعناعي للشفاف */
+.intro-rule {
+    height: 2px;
+    border-radius: 2px;
+    background: linear-gradient(to left, rgba(126, 201, 178, 0.95) 0%, rgba(126, 201, 178, 0.5) 52%, rgba(126, 201, 178, 0) 100%);
+    box-shadow: 0 0 14px rgba(126, 201, 178, 0.28);
+}
+
+/* على شاشة الدخول: الخط تحت الاسم بنفس المعالجة */
+body:has(.body-auth) .cover-title::after {
+    height: 2px;
+    border-radius: 2px;
+    background: linear-gradient(to left, rgba(126, 201, 178, 0.95) 0%, rgba(126, 201, 178, 0.5) 52%, rgba(126, 201, 178, 0) 100%);
+    box-shadow: 0 0 14px rgba(126, 201, 178, 0.3);
+}
+
+/* ==========================================================================
+   الاسم جوه كارتوش: شريط مرسوم من نفس الشبكة، ومعين على كل جنب،
+   والخط تحته بقى فاصل واحد مع الاسم. التدرّج والهالة جوّه الإطار.
+   ========================================================================== */
+
+/* ---------- شاشة الدخول ---------- */
+body:has(.body-auth) .cover-title {
+    display: inline-flex;
+    align-items: center;
+    padding: 9px 4px;
+    border-top: 1px solid rgba(126, 201, 178, 0.38);
+    border-bottom: 1px solid rgba(126, 201, 178, 0.38);
+    background-image:
+        repeating-linear-gradient(45deg, rgba(126, 201, 178, 0.12) 0 1px, transparent 1px 13px),
+        repeating-linear-gradient(-45deg, rgba(126, 201, 178, 0.12) 0 1px, transparent 1px 13px);
+    background-clip: padding-box;
+}
+
+.title-ink {
+    position: relative;
+    display: inline-block;
+    padding: 0 20px;
+}
+
+.title-ink::before,
+.title-ink::after {
+    content: '';
+    position: absolute;
+    top: 50%;
+    width: 7px;
+    height: 7px;
+    margin-top: -4px;
+    transform: rotate(45deg);
+    border: 1px solid rgba(126, 201, 178, 0.85);
+    background: var(--bg-deep);
+}
+
+.title-ink::before { inset-inline-start: 0; }
+.title-ink::after { inset-inline-end: 0; }
+
+/* الخط تحت الاسم: فاصل ممتد تحت الشريط كله، بيتقفل على الكارتوش */
+body:has(.body-auth) .cover-title::after {
+    inset-inline: 0;
+    bottom: -7px;
+    width: auto;
+    height: 1px;
+    border-radius: 0;
+    background: linear-gradient(to left, rgba(126, 201, 178, 0) 0%, rgba(126, 201, 178, 0.55) 22%, rgba(126, 201, 178, 0.55) 78%, rgba(126, 201, 178, 0) 100%);
+    box-shadow: none;
+}
+
+/* ---------- شاشة الافتتاح ---------- */
+.intro.look-b .intro-lock {
+    position: relative;
+    padding: 12px 24px 14px;
+    border-top: 1px solid rgba(126, 201, 178, 0.4);
+    border-bottom: 1px solid rgba(126, 201, 178, 0.4);
+    background-image:
+        repeating-linear-gradient(45deg, rgba(126, 201, 178, 0.14) 0 1px, transparent 1px 13px),
+        repeating-linear-gradient(-45deg, rgba(126, 201, 178, 0.14) 0 1px, transparent 1px 13px);
+    background-clip: padding-box;
+}
+
+.intro.look-b .intro-name {
+    position: relative;
+    display: inline-block;
+    align-self: center;
+    padding: 0 22px;
+}
+
+.intro.look-b .intro-name::before,
+.intro.look-b .intro-name::after {
+    content: '';
+    position: absolute;
+    top: 50%;
+    width: 8px;
+    height: 8px;
+    margin-top: -5px;
+    transform: rotate(45deg);
+    border: 1px solid rgba(126, 201, 178, 0.9);
+    background: var(--bg-deep);
+}
+
+.intro.look-b .intro-name::before { inset-inline-start: 0; }
+.intro.look-b .intro-name::after { inset-inline-end: 0; }
+
+/* الفاصل تحت الاسم في الافتتاحية: خط واحد ممتد، من غير معين زيادة */
+.intro.look-b .intro-rule {
+    margin-top: 2px;
+    height: 1px;
+    background: linear-gradient(to left, rgba(126, 201, 178, 0) 0%, rgba(126, 201, 178, 0.6) 22%, rgba(126, 201, 178, 0.6) 78%, rgba(126, 201, 178, 0) 100%);
+}
+
+.intro.look-b .intro-rule::after {
+    content: none;
+}
+
+/* على ٣٦٠ الزخرفة بتصغر قبل ما النص يصغر */
+@media (max-width: 389px) {
+    body:has(.body-auth) .cover-title { padding: 8px 2px; }
+    .title-ink { padding: 0 15px; }
+    .title-ink::before, .title-ink::after { width: 6px; height: 6px; margin-top: -3px; }
+    .intro.look-b .intro-lock { padding: 10px 16px 12px; }
+    .intro.look-b .intro-name { padding: 0 18px; }
+}
+
+/* الكارتوش مايزوّدش عرض الهيدر: الصندوق بورد-بوكس، والاسم مايتقصّش */
+body:has(.body-auth) .masthead,
+body:has(.body-auth) .masthead .cover-title {
+    box-sizing: border-box;
+    min-width: 0;
+    max-width: 100%;
+}
+
+body:has(.body-auth) .title-ink {
+    white-space: nowrap;
+}
+
+/* الهالة بتطلع بره الهيدر، فبنمنع أي سكرول أفقي من الزخرفة نفسها */
+body:has(.body-auth) .page {
+    overflow-x: clip;
+}
+
+/* ---------- صور المطورين: بحجم بورتريه ----------
+   الصورة كانت ٩٦px في كارت كبير، فكانت تايهة. بقت ١٤٠px على الموبايل
+   و١٥٦px على الشاشات الكبيرة، والكارت لسه بيتنفّس حواليها. */
+.view-cn .av {
+    width: 140px;
+    height: 140px;
+    padding: 4px;
+}
+
+.view-cn .av img {
+    border-radius: 999px;
+}
+
+.view-cn .cam {
+    width: 34px;
+    height: 34px;
+    bottom: 2px;
+    inset-inline-start: 2px;
+    border-width: 3px;
+}
+
+.view-cn .me {
+    padding: 30px 18px 28px;
+    gap: 12px;
+}
+
+@media (max-width: 389px) {
+    .view-cn .av { width: 124px; height: 124px; }
+    .view-cn .me { padding: 26px 16px 24px; gap: 10px; }
+}
+
+@media (min-width: 900px) {
+    .view-cn .av { width: 156px; height: 156px; }
+}
+
+/* ---------- الدردشة الجماعية ----------
+   تجربة: قايمة رسايل، كتابة، رد، وتفاعلات. نفس لوحة الألوان: أسود دافئ،
+   نعناع، وحدود خفيفة. مفيش ألوان جديدة. */
+.body-chat {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    padding-bottom: 12px;
+}
+
+.chat-count {
+    color: var(--text-3);
+    font-family: var(--font-body);
+    font-size: 12px;
+}
+
+.chat-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    max-height: 44vh;
+    overflow-y: auto;
+    padding: 2px 2px 6px;
+    overscroll-behavior: contain;
+}
+
+.chat-more {
+    align-self: center;
+    padding: 7px 14px;
+    border: 1px solid var(--line-2);
+    border-radius: 999px;
+    background: none;
+    color: var(--text-2);
+    font-family: var(--font-body);
+    font-size: 12px;
+    cursor: pointer;
+}
+
+.chat-msg {
+    padding: 9px 12px 8px;
+    border: 1px solid var(--line-2);
+    border-radius: 14px;
+    background: rgba(255, 255, 255, 0.02);
+}
+
+.chat-msg.is-mine {
+    border-color: var(--accent-line);
+    background: rgba(120, 220, 190, 0.06);
+}
+
+.chat-top {
+    display: flex;
+    align-items: baseline;
+    gap: 8px;
+    margin-bottom: 3px;
+}
+
+.chat-nm {
+    color: var(--text);
+    font-family: var(--font-body);
+    font-size: 13px;
+    font-weight: 700;
+}
+
+.chat-role {
+    color: var(--accent);
+    font-family: var(--font-body);
+    font-size: 10.5px;
+}
+
+.chat-time {
+    margin-inline-start: auto;
+    color: var(--text-3);
+    font-family: var(--font-body);
+    font-size: 10.5px;
+    direction: ltr;
+}
+
+.chat-txt {
+    margin: 0;
+    color: var(--text-2);
+    font-family: var(--font-body);
+    font-size: 13.5px;
+    line-height: 1.75;
+    white-space: pre-wrap;
+    word-break: break-word;
+}
+
+.chat-quote {
+    margin: 0 0 6px;
+    padding: 5px 9px;
+    border-inline-start: 2px solid var(--accent-line);
+    color: var(--text-3);
+    font-family: var(--font-body);
+    font-size: 11.5px;
+    line-height: 1.6;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.chat-quote b {
+    color: var(--text-2);
+}
+
+.chat-foot {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: 7px;
+}
+
+.chat-rx {
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+    padding: 3px 8px;
+    border: 1px solid var(--line-2);
+    border-radius: 999px;
+    background: none;
+    color: var(--text-2);
+    font-size: 12px;
+    cursor: pointer;
+}
+
+.chat-rx.is-on {
+    border-color: var(--accent-line);
+    background: rgba(120, 220, 190, 0.12);
+}
+
+.chat-rx b {
+    color: var(--accent);
+    font-family: var(--font-body);
+    font-size: 10.5px;
+    font-weight: 700;
+}
+
+.chat-act {
+    padding: 3px 8px;
+    border: 0;
+    border-radius: 999px;
+    background: none;
+    color: var(--text-3);
+    font-family: var(--font-body);
+    font-size: 11px;
+    cursor: pointer;
+}
+
+.chat-act.is-del {
+    color: #e0876f;
+}
+
+.chat-empty,
+.chat-err {
+    margin: 8px 2px;
+    color: var(--text-3);
+    font-family: var(--font-body);
+    font-size: 12.5px;
+    line-height: 1.7;
+}
+
+.chat-err {
+    color: #e0876f;
+}
+
+.chat-compose {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    padding-top: 8px;
+    border-top: 1px solid var(--line-2);
+}
+
+.chat-replying {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 10px;
+    border: 1px solid var(--line-2);
+    border-radius: 10px;
+    color: var(--text-3);
+    font-family: var(--font-body);
+    font-size: 11.5px;
+}
+
+.chat-replying span {
+    flex: 1 1 auto;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.chat-x {
+    border: 0;
+    background: none;
+    color: var(--text-3);
+    font-size: 16px;
+    line-height: 1;
+    cursor: pointer;
+}
+
+.chat-in {
+    width: 100%;
+    resize: none;
+    font-family: var(--font-body);
+    font-size: 13.5px;
+    line-height: 1.7;
+}
+
+.chat-send-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+}
+
+.chat-left {
+    color: var(--text-3);
+    font-family: var(--font-body);
+    font-size: 11px;
+}
+
+.chat-left.is-low {
+    color: #e0876f;
+}
+
+.chat-send {
+    min-width: 96px;
+}
+
+/* لوحة المالك/المشرف فوق الدردشة */
+.chat-owner {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+    padding: 8px 10px;
+    border: 1px solid var(--line-2);
+    border-radius: 12px;
+    background: rgba(255, 255, 255, 0.02);
+}
+
+.chat-own-btn {
+    padding: 6px 12px;
+    border: 1px solid var(--accent-line);
+    border-radius: 999px;
+    background: none;
+    color: var(--accent);
+    font-family: var(--font-body);
+    font-size: 12px;
+    cursor: pointer;
+}
+
+.chat-own-btn.is-on {
+    border-color: #e0876f;
+    color: #e0876f;
+}
+
+.chat-bans {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 6px;
+    color: var(--text-3);
+    font-family: var(--font-body);
+    font-size: 11.5px;
+}
+
+.chat-ban-chip {
+    padding: 4px 9px;
+    border: 1px solid var(--line-2);
+    border-radius: 999px;
+    background: none;
+    color: var(--text-2);
+    font-family: var(--font-body);
+    font-size: 11px;
+    cursor: pointer;
+}
+
+.chat-closed {
+    margin: 0;
+    padding: 9px 12px;
+    border: 1px solid var(--line-2);
+    border-radius: 12px;
+    color: var(--text-3);
+    font-family: var(--font-body);
+    font-size: 12.5px;
+    line-height: 1.7;
+}
