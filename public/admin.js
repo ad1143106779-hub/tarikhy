@@ -7,7 +7,7 @@ window.adminView = async function adminView(paint, api, state, toast, esc) {
   function tabs() {
     const items = [
       ['overview', 'نظرة عامة'], ['students', 'الطلاب'], ['results', 'النتايج'],
-      ['content', 'المحتوى'], ['media', 'المكتبة'], ['audit', 'السجل'],
+      ['content', 'المحتوى'], ['media', 'المكتبة'], ['audit', 'السجل'], ['security', 'الأمان'],
     ];
     return `<div class="tabbar">${items.map(([k, l]) => `<button data-tab="${k}" class="${tab === k ? 'on' : ''}">${l}</button>`).join('')}</div>`;
   }
@@ -22,6 +22,7 @@ window.adminView = async function adminView(paint, api, state, toast, esc) {
       else if (tab === 'content') body = await content();
       else if (tab === 'media') body = await media();
       else if (tab === 'audit') body = await audit();
+      else if (tab === 'security') body = await security();
     } catch (err) {
       body = `<div class="card"><div class="error-box">${esc(err.message)}</div></div>`;
     }
@@ -189,7 +190,70 @@ window.adminView = async function adminView(paint, api, state, toast, esc) {
     </table></div>`;
   }
 
+  async function security() {
+    const [state, sessions] = await Promise.all([api('GET', '/api/admin/security'), api('GET', '/api/admin/sessions')]);
+    return `
+      <div class="grid cols-2">
+        <div class="card">
+          <h2>المصادقة الثنائية</h2>
+          <p class="muted tiny">${state.totp_enabled ? 'مفعّلة على حسابك. الدخول محتاج كلمة السر وكود من التطبيق.' : 'مش مفعّلة. تفعيلها بيخلي أي حد معاه كلمة سرك ما يقدرش يدخل.'}</p>
+          ${state.totp_enabled
+            ? `<p class="muted tiny">كودات الاسترجاع المتبقية: ${state.recovery_remaining}</p>
+               <button class="btn ghost sm" id="totp-disable">تعطيل</button>`
+            : `<button class="btn" id="totp-start">فعّل المصادقة الثنائية</button>`}
+          <div id="totp-box" style="margin-top:12px"></div>
+        </div>
+        <div class="card">
+          <h2>الجلسات المفتوحة</h2>
+          <p class="muted tiny">${sessions.sessions.length} جلسة. أي جلسة مش عارفها، اقفلها.</p>
+          <div class="stack" style="margin-top:10px;max-height:320px;overflow:auto">
+            ${sessions.sessions.map((s) => `
+              <div class="review-item">
+                <div class="row"><b>${esc(s.user)}</b><span class="badge grey">${esc(s.username)}</span>${s.current ? '<span class="badge">الجلسة دي</span>' : ''}</div>
+                <div class="ans tiny">${esc(s.ip || '')} · ${esc((s.user_agent || '').slice(0, 60))}</div>
+                <div class="ans tiny">آخر ظهور: ${new Date(s.last_seen_at).toLocaleString('ar-EG')}</div>
+                <button class="btn ghost sm" data-revoke="${esc(s.token_hash)}" style="margin-top:6px">اقفل الجلسة</button>
+              </div>`).join('')}
+          </div>
+        </div>
+      </div>`;
+  }
+
   function wire() {
+    const totpStart = document.getElementById('totp-start');
+    if (totpStart) totpStart.onclick = async () => {
+      try {
+        const r = await api('POST', '/api/admin/security/totp/start', {});
+        document.getElementById('totp-box').innerHTML = `
+          <div class="ok-box">١. افتح تطبيق المصادقة (Google Authenticator أو أي تطبيق TOTP).<br>٢. اكتب المفتاح ده أو استخدم الرابط.</div>
+          <div class="field"><label>المفتاح</label><input value="${esc(r.secret)}" readonly dir="ltr" onclick="this.select()"></div>
+          <div class="field"><label>الرابط للتطبيق</label><input value="${esc(r.uri)}" readonly dir="ltr" onclick="this.select()"></div>
+          <div class="field"><label>الكود اللي ظهر في التطبيق</label><input id="totp-code" inputmode="numeric" maxlength="6"></div>
+          <button class="btn sm" id="totp-confirm">تأكيد وتفعيل</button>`;
+        document.getElementById('totp-confirm').onclick = async () => {
+          try {
+            const c = await api('POST', '/api/admin/security/totp/confirm', { code: document.getElementById('totp-code').value });
+            document.getElementById('totp-box').innerHTML = `
+              <div class="ok-box">اتفعّلت. الكودات دي للاسترجاع لو ضاع التطبيق، كل واحد بيشتغل مرة واحدة. احفظهم في مكان آمن دلوقتي.</div>
+              <pre dir="ltr" style="background:#f6f5f0;padding:12px;border-radius:12px;overflow:auto">${c.recovery_codes.join('\n')}</pre>
+              <button class="btn ghost sm" onclick="location.reload()">تم</button>`;
+          } catch (err) { toast(err.message, true); }
+        };
+      } catch (err) { toast(err.message, true); }
+    };
+    const totpDisable = document.getElementById('totp-disable');
+    if (totpDisable) totpDisable.onclick = async () => {
+      const code = prompt('اكتب الكود الحالي من التطبيق لتعطيل المصادقة');
+      if (!code) return;
+      try { await api('POST', '/api/admin/security/totp/disable', { code }); render(); } catch (err) { toast(err.message, true); }
+    };
+    document.querySelectorAll('[data-revoke]').forEach((b) => {
+      b.onclick = async () => {
+        if (!confirm('تقفل الجلسة دي؟')) return;
+        try { const r = await api('POST', '/api/admin/sessions/revoke', { token_hash: b.dataset.revoke }); if (r.self) { location.hash = '#/auth'; location.reload(); } else render(); }
+        catch (err) { toast(err.message, true); }
+      };
+    });
     const add = document.getElementById('add-student');
     if (add) add.onsubmit = async (e) => {
       e.preventDefault();
