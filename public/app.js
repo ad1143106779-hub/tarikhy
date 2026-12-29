@@ -206,24 +206,28 @@ function resetView() {
 
 async function homeView() {
   paint('home', '<div class="loading">لحظة…</div>');
-  const [{ subjects }, me] = await Promise.all([api('GET', '/api/subjects'), api('GET', '/api/me')]);
+  const [{ subjects }, me, lib] = await Promise.all([api('GET', '/api/subjects'), api('GET', '/api/me'), api('GET', '/api/library')]);
   state.enrolled = me.enrolled || [];
   const enrolledIds = new Set(state.enrolled.map((s) => s.id));
   const totalExams = subjects.reduce((s, x) => s + x.exams, 0);
+  const allMedia = (lib && lib.items) || [];
+  const nVideos = allMedia.filter((m) => m.kind === 'video').length;
+  const nBooks = allMedia.filter((m) => m.kind === 'book').length;
+  const mediaCount = (sid) => allMedia.filter((m) => m.subject_id === sid).length;
   paint('home', `
     <div class="page-head">
       <div>
         <div class="eyebrow">أهلاً بيك</div>
         <h1>${esc(state.user.name)}</h1>
-        <p>${subjects.length} مواد · ${totalExams} امتحان · ${me.enrolled.length} مادة مشترك فيها</p>
+        <p>${subjects.length} مواد · ${totalExams} امتحان · ${nVideos} فيديو · ${nBooks} كتاب</p>
       </div>
-      <a class="btn ghost sm" href="#/library">المكتبة</a>
+      <a class="btn sm" href="#/library">شوف الفيديوهات والكتب (${nVideos + nBooks})</a>
     </div>
     <div class="grid cols-3">
       ${subjects.map((s) => `
         <a class="tile" href="#/subject/${esc(s.id)}">
           <div class="tile-title">${esc(s.title)}</div>
-          <div class="tile-meta"><span>${s.exams} امتحان</span><span>${s.questions} سؤال</span></div>
+          <div class="tile-meta"><span>${s.exams} امتحان</span><span>${s.questions} سؤال</span><span>${mediaCount(s.id)} فيديو/كتاب</span></div>
           <div class="tile-foot">
             ${enrolledIds.has(s.id) ? '<span class="badge">مشترك</span>' : '<span class="badge grey">لسه مشتركت</span>'}
             <span class="spacer"></span>
@@ -273,7 +277,7 @@ async function subjectView(id) {
       <h2 style="margin:26px 0 12px">مكتبة المادة</h2>
       <div class="grid cols-2">
         ${media.map((m) => `
-          <a class="tile" href="#/watch/${esc(m.id)}">
+          <a class="tile" href="#/watch/${encodeURIComponent(m.id)}">
             <div class="tile-title">${esc(m.title)}</div>
             <div class="tile-meta"><span>${m.kind === 'book' ? 'كتاب PDF' : 'فيديو'}</span></div>
             <div class="tile-foot"><span class="badge ${m.kind === 'book' ? 'gold' : ''}">${m.kind === 'book' ? 'افتح الكتاب' : 'شغّل الفيديو'}</span></div>
@@ -479,23 +483,23 @@ async function libraryView() {
   const videos = items.filter((i) => i.kind === 'video');
   paint('library', `
     <div class="page-head"><div><div class="eyebrow">المكتبة</div><h1>الكتب والفيديوهات</h1><p>${books.length} كتاب · ${videos.length} فيديو</p></div></div>
-    <h2 style="margin-bottom:12px">الكتب</h2>
-    <div class="grid cols-3">
-      ${books.map((m) => `
-        <a class="tile" href="#/watch/${esc(m.id)}">
-          <div class="tile-title">${esc(m.title)}</div>
-          <div class="tile-meta"><span>${esc(m.subject_title || '')}</span></div>
-          <div class="tile-foot"><span class="badge gold">PDF</span></div>
-        </a>`).join('') || '<div class="empty card">مفيش كتب.</div>'}
-    </div>
-    <h2 style="margin:26px 0 12px">الفيديوهات</h2>
+    <h2 style="margin-bottom:12px">الفيديوهات <span class="muted tiny">(${videos.length})</span></h2>
     <div class="grid cols-3">
       ${videos.map((m) => `
-        <a class="tile" href="#/watch/${esc(m.id)}">
+        <a class="tile" href="#/watch/${encodeURIComponent(m.id)}">
           <div class="tile-title">${esc(m.title)}</div>
           <div class="tile-meta"><span>${esc(m.subject_title || '')}</span></div>
           <div class="tile-foot"><span class="badge">فيديو</span></div>
         </a>`).join('') || '<div class="empty card">مفيش فيديوهات.</div>'}
+    </div>
+    <h2 style="margin:26px 0 12px">الكتب <span class="muted tiny">(${books.length})</span></h2>
+    <div class="grid cols-3">
+      ${books.map((m) => `
+        <a class="tile" href="#/watch/${encodeURIComponent(m.id)}">
+          <div class="tile-title">${esc(m.title)}</div>
+          <div class="tile-meta"><span>${esc(m.subject_title || '')}</span></div>
+          <div class="tile-foot"><span class="badge gold">PDF</span></div>
+        </a>`).join('') || '<div class="empty card">مفيش كتب.</div>'}
     </div>
   `);
 }
@@ -559,16 +563,17 @@ async function accountView() {
 
 // ------------------------------------------------------------------ router
 
+const dec = (s) => { try { return decodeURIComponent(s); } catch { return s; } };
 const routes = [
   [/^#?\/?$/, () => (state.user ? homeView() : authView('login'))],
   [/^#\/auth$/, () => authView('login')],
   [/^#\/reset$/, () => resetView()],
-  [/^#\/subject\/([\w-]+)$/, (m) => subjectView(m[1])],
-  [/^#\/exam\/([\w-]+)$/, (m) => examView(m[1])],
-  [/^#\/attempt\/([\w-]+)$/, (m) => resultView(m[1])],
+  [/^#\/subject\/([^/]+)$/, (m) => subjectView(dec(m[1]))],
+  [/^#\/exam\/([^/]+)$/, (m) => examView(dec(m[1]))],
+  [/^#\/attempt\/([^/]+)$/, (m) => resultView(dec(m[1]))],
   [/^#\/results$/, () => resultsView()],
   [/^#\/library$/, () => libraryView()],
-  [/^#\/watch\/([\w-]+)$/, (m) => watchView(m[1])],
+  [/^#\/watch\/([^/]+)$/, (m) => watchView(dec(m[1]))],
   [/^#\/account$/, () => accountView()],
   [/^#\/admin$/, () => (window.adminView ? window.adminView(paint, api, state, toast, esc) : paint('admin', '<div class="card">الإدارة مش محمّلة.</div>'))],
 ];
