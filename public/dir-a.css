@@ -1,0 +1,181 @@
+/* ==========================================================================
+   اتجاه A — «ورق أخضر»
+   هوية كاملة على الكريمي والأخضر الغامق، مسطّح وهادئ: أسطح بيضاء، خطوط شعرية،
+   مساحات واسعة، وحروف IBM Plex Sans Arabic بأوزان ثقيلة للعناوين.
+   ========================================================================== */
+
+:root[data-dir="a"] {
+    color-scheme: light;
+    --bg-deep: #f3f0e9;
+    --surface: #ffffff;
+    --surface-flat: #ffffff;
+    --surface-2: rgba(16, 35, 29, 0.04);
+    --surface-3: rgba(16, 35, 29, 0.07);
+    --surface-4: rgba(16, 35, 29, 0.1);
+    --line: rgba(16, 35, 29, 0.1);
+    --line-2: rgba(16, 35, 29, 0.16);
+    --text: #10231d;
+    --text-2: rgba(16, 35, 29, 0.72);
+    --text-3: rgba(16, 35, 29, 0.5);
+    --accent: #0f5132;
+    --accent-strong: #0a3a24;
+    --accent-soft: rgba(15, 81, 50, 0.08);
+    --accent-line: rgba(15, 81, 50, 0.22);
+    --accent-ink: #ffffff;
+    --danger: #a8332f;
+    --danger-soft: rgba(168, 51, 47, 0.08);
+    --danger-line: rgba(168, 51, 47, 0.28);
+    --font-body: "IBM Plex Sans Arabic", "Noto Sans Arabic", system-ui, sans-serif;
+    --font-display: "IBM Plex Sans Arabic", "Noto Sans Arabic", system-ui, sans-serif;
+    --r-sm: 10px;
+    --r-md: 14px;
+    --r-lg: 18px;
+    --r-xl: 22px;
+    --shadow-3: none;
+}
+
+:root[data-dir="a"] body {
+    background: #f3f0e9;
+    color: var(--text);
+}
+
+:root[data-dir="a"] body::before { background-image: none; }
+:root[data-dir="a"] body::after { background: none; }
+
+:root[data-dir="a"] .card {
+    background: #fff;
+    background-image: none;
+    border: 1px solid var(--line);
+    border-radius: 24px;
+    box-shadow: none;
+    padding: 20px 16px 24px;
+}
+
+:root[data-dir="a"] .topbar {
+    background: #f3f0e9;
+    border-bottom: 1px solid var(--line);
+}
+
+:root[data-dir="a"] .side,
+:root[data-dir="a"] .drawer { background: #faf8f3; border-color: var(--line); }
+
+:root[data-dir="a"] .h,
+:root[data-dir="a"] .user-name,
+:root[data-dir="a"] .page-head h1,
+:root[data-dir="a"] .set-t {
+    font-family: var(--font-display);
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    color: var(--text);
+}
+
+:root[data-dir="a"] .h { font-size: 1.75rem; }
+:root[data-dir="a"] .user-name { font-size: 1.5rem; }
+
+:root[data-dir="a"] .mat-mag,
+:root[data-dir="a"] .topbar .menu {
+    border: 1px solid var(--line);
+    background: #fff;
+    color: var(--text);
+    box-shadow: none;
+}
+
+/* الصفوف: مسطّحة، بلا زخارف ولا أطر مزخرفة */
+:root[data-dir="a"] .view-mat .row {
+    border: 1px solid var(--line);
+    border-radius: 18px;
+    background: #fff;
+    padding: 16px;
+    margin-bottom: 8px;
+    gap: 12px;
+}
+
+:root[data-dir="a"] .view-mat .row::before,
+:root[data-dir="a"] .view-mat .row::after { display: none; }
+
+:root[data-dir="a"] .row-motif {
+    position: static;
+    inset: auto;
+    width: 44px;
+    height: 44px;
+    border-radius: 14px;
+    background: rgba(15, 81, 50, 0.06);
+    color: var(--accent);
+    opacity: 1;
+    order: 3;
+    flex: 0 0 auto;
+}
+
+:root[data-dir="a"] .row-motif svg { width: 24px; height: 24px; }
+
+:root[data-dir="a"] .view-mat .row .nm { font-size: 16px; font-weight: 600; letter-spacing: -0.01em; }
+:root[data-dir="a"] .view-mat .row .meta { color: var(--text-3); font-size: 12.5px; }
+:root[data-dir="a"] .row-cta .chev { color: var(--accent); }
+
+:root[data-dir="a"] .seg {
+    background: rgba(16, 35, 29, 0.05);
+    border: 0;
+    border-radius: 14px;
+    padding: 4px;
+}
+
+:root[data-dir="a"] .seg-btn {
+    border-radius: 11px;
+    color: var(--text-2);
+    font-weight: 600;
+}
+
+:root[data-dir="a"] .seg-btn.is-on {
+    background: #fff;
+    color: var(--accent);
+    box-shadow: 0 1px 2px rgba(16, 35, 29, 0.1);
+}
+
+:root[data-dir="a"] .exrow {
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    background: #fff;
+    padding: 14px;
+}
+
+:root[data-dir="a"] .exrow .num {
+    background: rgba(15, 81, 50, 0.07);
+    color: var(--accent);
+    border-radius: 10px;
+}
+
+:root[data-dir="a"] .exrow.is-next { border-color: var(--accent-line); box-shadow: 0 0 0 3px var(--accent-soft); }
+:root[data-dir="a"] .exrow .sc { background: rgba(16, 35, 29, 0.05); color: var(--text-2); }
+
+:root[data-dir="a"] .vcard,
+:root[data-dir="a"] .mrow,
+:root[data-dir="a"] .set-card {
+    background: #fff;
+    border: 1px solid var(--line);
+    border-radius: 18px;
+    box-shadow: none;
+}
+
+:root[data-dir="a"] .vhead { padding: 14px 16px; }
+:root[data-dir="a"] .vplay { background: radial-gradient(circle at 50% 45%, rgba(15, 81, 50, 0.1), #f6f4ef 70%); color: var(--accent); }
+
+:root[data-dir="a"] .btn.is-primary { background: var(--accent); border-color: var(--accent); color: #fff; border-radius: 12px; font-weight: 600; }
+:root[data-dir="a"] .btn { border-radius: 12px; }
+
+:root[data-dir="a"] .hint { color: var(--text-3); font-size: 13px; }
+:root[data-dir="a"] .notif { background: #fff; border: 1px solid var(--line); box-shadow: 0 18px 40px -20px rgba(16, 35, 29, 0.35); }
+:root[data-dir="a"] .toast { background: #10231d; color: #fff; border: 0; }
+
+/* الشريط: أقل أزرار، والعلامة بلون الهوية */
+:root[data-dir="a"] #theme-toggle-m,
+:root[data-dir="a"] .theme-btn { display: none; }
+:root[data-dir="a"] .topbar .brand::after { background: var(--accent) !important; }
+:root[data-dir="a"] .topbar .menu { border-radius: 12px; }
+
+:root[data-dir="a"] .vplay {
+    background: #f1efe9;
+    color: var(--accent);
+    border-bottom: 1px solid var(--line);
+}
+:root[data-dir="a"] .vplay .vplay-ic svg { width: 34px; height: 34px; }
+:root[data-dir="a"] .vfoot { padding: 12px 16px; }
