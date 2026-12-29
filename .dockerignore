@@ -1,0 +1,9 @@
+node_modules
+data
+backups
+test
+downloads
+.env.local
+*.db
+*.db-wal
+*.db-shm
