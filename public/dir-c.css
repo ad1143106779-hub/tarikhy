@@ -1,0 +1,212 @@
+/* ==========================================================================
+   اتجاه C — «ضوء نهاري»
+   أبيض دافئ، حبر شبه أسود، ولمسة كوبالت واحدة. مسطّح تمامًا بخطوط شعرية،
+   حروف Almarai بتباين أوزان حقيقي وعناوين كبيرة خفيفة الوزن.
+   ========================================================================== */
+
+:root[data-dir="c"] {
+    color-scheme: light;
+    --bg-deep: #fbfbf9;
+    --surface: #ffffff;
+    --surface-flat: #ffffff;
+    --surface-2: rgba(11, 11, 12, 0.035);
+    --surface-3: rgba(11, 11, 12, 0.06);
+    --surface-4: rgba(11, 11, 12, 0.1);
+    --line: rgba(11, 11, 12, 0.09);
+    --line-2: rgba(11, 11, 12, 0.15);
+    --text: #0b0b0c;
+    --text-2: rgba(11, 11, 12, 0.68);
+    --text-3: rgba(11, 11, 12, 0.46);
+    --accent: #2b4bf2;
+    --accent-strong: #1c36c9;
+    --accent-soft: rgba(43, 75, 242, 0.07);
+    --accent-line: rgba(43, 75, 242, 0.24);
+    --accent-ink: #ffffff;
+    --danger: #c0392b;
+    --danger-soft: rgba(192, 57, 43, 0.07);
+    --danger-line: rgba(192, 57, 43, 0.24);
+    --font-body: "Almarai", "IBM Plex Sans Arabic", system-ui, sans-serif;
+    --font-display: "Almarai", "IBM Plex Sans Arabic", system-ui, sans-serif;
+    --r-sm: 8px;
+    --r-md: 12px;
+    --r-lg: 14px;
+    --r-xl: 18px;
+    --shadow-3: none;
+}
+
+:root[data-dir="c"] body {
+    background: #fbfbf9;
+    color: var(--text);
+}
+
+:root[data-dir="c"] body::before { background-image: none; }
+:root[data-dir="c"] body::after { background: none; }
+
+:root[data-dir="c"] .card {
+    background: transparent;
+    background-image: none;
+    border: 0;
+    border-radius: 0;
+    box-shadow: none;
+    padding: 8px 4px 20px;
+    max-width: 720px;
+}
+
+:root[data-dir="c"] .topbar {
+    background: rgba(251, 251, 249, 0.9);
+    backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--line);
+}
+
+:root[data-dir="c"] .side,
+:root[data-dir="c"] .drawer { background: #fff; border-color: var(--line); }
+
+/* العناوين: كبيرة، خفيفة، تتباعد عن النص */
+:root[data-dir="c"] .h,
+:root[data-dir="c"] .user-name,
+:root[data-dir="c"] .page-head h1,
+:root[data-dir="c"] .set-t {
+    font-family: var(--font-display);
+    font-weight: 300;
+    letter-spacing: -0.03em;
+    line-height: 1.2;
+    color: var(--text);
+}
+
+:root[data-dir="c"] .h { font-size: 2rem; }
+:root[data-dir="c"] .user-name { font-size: 1.8rem; font-weight: 300; }
+:root[data-dir="c"] .view-mat .row .nm { font-weight: 700; }
+
+:root[data-dir="c"] .mat-mag,
+:root[data-dir="c"] .topbar .menu {
+    border: 1px solid var(--line-2);
+    background: #fff;
+    border-radius: 10px;
+    color: var(--text);
+}
+
+:root[data-dir="c"] .view-mat .row {
+    border: 0;
+    border-bottom: 1px solid var(--line);
+    border-radius: 0;
+    background: transparent;
+    padding: 18px 2px;
+    margin: 0;
+    gap: 14px;
+}
+
+:root[data-dir="c"] .view-mat .row::before,
+:root[data-dir="c"] .view-mat .row::after { display: none; }
+
+/* الرسم بيبقى علامة صغيرة باهتة، مش إطار */
+:root[data-dir="c"] .row-motif {
+    position: static;
+    inset: auto;
+    width: 28px;
+    height: 28px;
+    background: none;
+    border: 0;
+    border-radius: 0;
+    color: var(--text);
+    opacity: 0.32;
+    order: 3;
+    flex: 0 0 auto;
+}
+
+:root[data-dir="c"] .row-motif svg { width: 22px; height: 22px; }
+
+:root[data-dir="c"] .view-mat .row .nm { font-size: 17px; letter-spacing: -0.01em; }
+:root[data-dir="c"] .view-mat .row .meta { color: var(--text-3); font-size: 12px; margin-top: 4px; }
+:root[data-dir="c"] .row-cta .chev { color: var(--text-3); }
+:root[data-dir="c"] .row-cta .cta-txt { color: var(--accent); font-weight: 700; font-size: 13px; }
+
+:root[data-dir="c"] .seg {
+    background: transparent;
+    border: 0;
+    border-bottom: 1px solid var(--line);
+    border-radius: 0;
+    padding: 0;
+    gap: 18px;
+    justify-content: flex-start;
+}
+
+:root[data-dir="c"] .seg-btn {
+    border-radius: 0;
+    padding: 10px 0;
+    color: var(--text-3);
+    font-weight: 700;
+    font-size: 13.5px;
+    position: relative;
+}
+
+:root[data-dir="c"] .seg-btn.is-on { background: none; color: var(--text); }
+:root[data-dir="c"] .seg-btn.is-on::after {
+    content: "";
+    position: absolute;
+    inset-inline: 0;
+    bottom: -1px;
+    height: 2px;
+    background: var(--accent);
+    border-radius: 2px;
+}
+
+:root[data-dir="c"] .exrow {
+    border: 0;
+    border-bottom: 1px solid var(--line);
+    border-radius: 0;
+    background: transparent;
+    padding: 16px 2px;
+    margin: 0;
+}
+
+:root[data-dir="c"] .exrow .num {
+    background: none;
+    border: 0;
+    color: var(--text-3);
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: 15px;
+    padding: 0;
+    width: 26px;
+}
+
+:root[data-dir="c"] .exrow.is-next { border-color: var(--line); box-shadow: none; }
+:root[data-dir="c"] .exrow.is-next .nx { color: var(--accent); }
+:root[data-dir="c"] .exrow .sc { background: none; border: 1px solid var(--line-2); color: var(--text-2); }
+:root[data-dir="c"] .exrow .sc.new { border: 0; color: var(--text-3); }
+
+:root[data-dir="c"] .vcard,
+:root[data-dir="c"] .mrow,
+:root[data-dir="c"] .set-card {
+    background: #fff;
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    box-shadow: none;
+}
+
+:root[data-dir="c"] .vplay { background: #0b0b0c; color: #fff; }
+:root[data-dir="c"] .mrow-ic { background: var(--accent-soft); border: 0; color: var(--accent); border-radius: 10px; }
+
+:root[data-dir="c"] .btn.is-primary { background: var(--accent); border-color: var(--accent); color: #fff; border-radius: 10px; font-weight: 700; }
+:root[data-dir="c"] .btn { border-radius: 10px; }
+
+:root[data-dir="c"] .notif { background: #fff; border: 1px solid var(--line-2); box-shadow: 0 20px 50px -24px rgba(11, 11, 12, 0.28); }
+:root[data-dir="c"] .toast { background: #0b0b0c; color: #fff; border: 0; }
+:root[data-dir="c"] .hint { color: var(--text-3); }
+:root[data-dir="c"] .enroll-hint { border: 0; border-bottom: 1px solid var(--line); border-radius: 0; background: transparent; padding: 12px 2px; }
+
+:root[data-dir="c"] #theme-toggle-m,
+:root[data-dir="c"] .theme-btn { display: none; }
+:root[data-dir="c"] .topbar .brand::after { background: var(--accent) !important; }
+:root[data-dir="c"] .topbar .menu { border-radius: 10px; }
+:root[data-dir="c"] .row-cta .cta-txt { font-size: 12.5px; font-weight: 600; letter-spacing: 0; }
+:root[data-dir="c"] .row-cta .chev { display: none; }
+
+:root[data-dir="c"] .vplay {
+    background: #0b0b0c;
+    color: #fff;
+}
+:root[data-dir="c"] .vplay .vplay-ic svg { width: 34px; height: 34px; }
+:root[data-dir="c"] .vcard { border-radius: 0; border: 0; border-bottom: 1px solid var(--line); background: transparent; }
+:root[data-dir="c"] .vhead { padding: 14px 2px 10px; }
+:root[data-dir="c"] .vbody { border-radius: 12px; overflow: hidden; }
