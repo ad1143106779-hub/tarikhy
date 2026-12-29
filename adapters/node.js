@@ -52,6 +52,14 @@ if (process.env.DATABASE_URL) {
 const db = dbHandle.db;
 const schemaFile = dialect === 'pg' ? 'schema.pg.sql' : 'schema.sql';
 await db.exec(fs.readFileSync(path.join(ROOT, 'src', schemaFile), 'utf8'));
+// Columns added after the first release. Safe to run every boot.
+for (const stmt of [
+  'ALTER TABLE users ADD COLUMN totp_secret TEXT',
+  'ALTER TABLE users ADD COLUMN totp_enabled INTEGER NOT NULL DEFAULT 0',
+  'ALTER TABLE audit_log ADD COLUMN user_agent TEXT',
+]) {
+  try { await db.exec(stmt); } catch { /* already there */ }
+}
 
 const SECURITY_HEADERS = {
   'content-security-policy': "default-src 'self'; img-src 'self' data:; media-src 'self'; frame-src 'self'; style-src 'self' 'unsafe-inline'; script-src 'self'; connect-src 'self'; font-src 'self'; base-uri 'self'; form-action 'self'; frame-ancestors 'self'",
@@ -128,6 +136,7 @@ const env = {
   files,
   SECRET: loadSecret(),
   SETUP_TOKEN: process.env.SETUP_TOKEN || '',
+  ALERTS_TOKEN: process.env.ALERTS_TOKEN || '',
 };
 
 async function serveStatic(req, res, url) {
