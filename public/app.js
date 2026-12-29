@@ -109,6 +109,20 @@ function wireShell() {
     if (scrim) scrim.hidden = true;
     if (menu) menu.setAttribute('aria-expanded', 'false');
   };
+  const bell = document.getElementById('bell');
+  const notif = document.getElementById('notif');
+  const closeNotif = () => { if (notif) notif.hidden = true; if (bell) bell.setAttribute('aria-expanded', 'false'); };
+  if (bell && notif && !bell.dataset.wired) {
+    bell.dataset.wired = '1';
+    bell.onclick = async () => {
+      const open = notif.hidden;
+      notif.hidden = !open;
+      bell.setAttribute('aria-expanded', open ? 'true' : 'false');
+      if (open) await fillNotifications();
+    };
+    const nc = document.getElementById('notif-close');
+    if (nc) nc.onclick = closeNotif;
+  }
   if (menu && drawer && !menu.dataset.wired) {
     menu.dataset.wired = '1';
     menu.onclick = () => {
@@ -120,6 +134,25 @@ function wireShell() {
     };
     if (scrim) scrim.onclick = close;
     drawer.querySelectorAll('a').forEach((a) => a.addEventListener('click', close));
+  }
+}
+
+async function fillNotifications() {
+  const body = document.getElementById('notif-body');
+  if (!body) return;
+  if (!state.user) { body.innerHTML = '<p class="hint">ادخل بحسابك عشان تشوف تنبيهاتك.</p>'; return; }
+  body.innerHTML = '<p class="hint">بنجيب…</p>';
+  try {
+    const { results } = await api('GET', '/api/my/results');
+    const recent = (results || []).slice(0, 6);
+    const items = recent.map((r) => `<a class="notif-row" href="#/attempt/${esc(r.id)}">
+        <span class="notif-t">${esc(r.exam_title)}</span>
+        <span class="notif-s">${ar(r.score)} من ${ar(r.total)} · ${ar(r.percent)}٪ · ${fmtDate(r.submitted_at)}</span>
+      </a>`).join('');
+    const pending = state.enrolled.length ? '' : '<p class="hint">لسه مشتركتش في أي مادة — افتح المواد واشترك.</p>';
+    body.innerHTML = (items || '<p class="hint">مفيش نتايج لسه. أول امتحان تخلصه هيظهر هنا.</p>') + pending;
+  } catch (err) {
+    body.innerHTML = `<p class="hint">${esc(err.message)}</p>`;
   }
 }
 
@@ -262,46 +295,100 @@ function resetView() {
 
 async function homeView() {
   paint('home', '<div class="loading">لحظة…</div>');
-  const [{ subjects }, me, lib] = await Promise.all([
+  const [{ subjects }, me, lib, examsRes] = await Promise.all([
     api('GET', '/api/subjects'),
     api('GET', '/api/me'),
     api('GET', '/api/library').catch(() => ({ items: [] })),
+    api('GET', '/api/exams').catch(() => ({ exams: [] })),
   ]);
   state.enrolled = me.enrolled || [];
   const enrolledIds = new Set(state.enrolled.map((x) => x.id));
   const items = (lib && lib.items) || [];
+  const allExams = (examsRes && examsRes.exams) || [];
   const countOf = (sid, kind) => items.filter((m) => m.subject_id === sid && m.kind === kind).length;
+
   const rows = subjects.map((sub) => {
     const joined = enrolledIds.has(sub.id);
-    const vids = countOf(sub.id, 'video');
-    const books = countOf(sub.id, 'book');
-    return `<div class="row" data-subject="${esc(sub.id)}" role="button" tabindex="0" aria-label="${joined ? 'افتح' : 'اشترك في'} ${esc(sub.title)}">
+    return `<div class="row" data-subject="${esc(sub.id)}" data-name="${esc(sub.title)}" role="button" tabindex="0" aria-label="${joined ? 'افتح' : 'اشترك في'} ${esc(sub.title)}">
       ${motif(sub.id)}
       <span class="txt">
         <span class="nm">${esc(sub.title)}</span>
         <span class="meta">
           <span class="mi">${ar(sub.exams)} امتحان</span><span class="msep">·</span>
-          <span class="mi">${ar(vids)} فيديو</span><span class="msep">·</span>
-          <span class="mi">${ar(books)} كتاب</span>
+          <span class="mi">${ar(countOf(sub.id, 'video'))} فيديو</span><span class="msep">·</span>
+          <span class="mi">${ar(countOf(sub.id, 'book'))} كتاب</span>
         </span>
       </span>
       <span class="row-cta">${joined ? chev('is-open') : `<span class="cta-txt">اشتراك</span>${chev('is-off')}`}</span>
     </div>`;
   }).join('');
+
   paint('home', `
     <div class="view view-mat">
-      <div class="h-row"><p class="h">المواد</p><span class="muted tiny">${ar(subjects.length)} مواد</span></div>
-      ${rows || '<p class="hint">مفيش مواد لسه.</p>'}
+      <div class="h-row"><p class="h">المواد</p>
+        <button type="button" class="mat-mag" id="mat-mag" aria-label="بحث" aria-expanded="false">
+          <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="6.6"/><path d="m16.1 16.1 4 4"/></svg>
+        </button>
+      </div>
+      <div class="mat-search" id="mat-search" hidden>
+        <input id="mat-q" type="search" placeholder="دوّر على مادة أو امتحان أو فيديو أو كتاب" autocomplete="off">
+      </div>
+      <div id="mat-list">${rows || '<p class="hint">مفيش مواد لسه.</p>'}</div>
+      <div id="mat-found" hidden></div>
     </div>
   `);
-  app.querySelectorAll('[data-subject]').forEach((row) => {
-    const go = () => nav(`#/subject/${row.dataset.subject}`);
-    row.onclick = go;
-    row.onkeydown = (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); go(); } };
-  });
-}
 
-// ------------------------------------------------------------------ subject
+  const list = document.getElementById('mat-list');
+  const found = document.getElementById('mat-found');
+  const mag = document.getElementById('mat-mag');
+  const box = document.getElementById('mat-search');
+  const input = document.getElementById('mat-q');
+
+  const openSearch = (on) => {
+    box.hidden = !on;
+    mag.setAttribute('aria-expanded', on ? 'true' : 'false');
+    mag.classList.toggle('is-on', on);
+    if (on) { input.focus(); } else { input.value = ''; runSearch(''); }
+  };
+
+  function runSearch(q) {
+    const term = q.trim();
+    if (!term) { list.hidden = false; found.hidden = true; found.innerHTML = ''; return; }
+    const norm = (t) => String(t || '').toLowerCase();
+    const hitSubjects = subjects.filter((x) => norm(x.title).includes(norm(term)));
+    const hitExams = allExams.filter((x) => norm(x.title).includes(norm(term)) || norm(x.subject_title).includes(norm(term))).slice(0, 12);
+    const hitMedia = items.filter((x) => norm(x.title).includes(norm(term)) || norm(x.subject_title).includes(norm(term))).slice(0, 12);
+    list.hidden = true;
+    found.hidden = false;
+    found.innerHTML = `
+      ${hitSubjects.length ? `<p class="hint">مواد</p>${hitSubjects.map((sub) => `<div class="row" data-subject="${esc(sub.id)}" role="button" tabindex="0">
+        ${motif(sub.id)}<span class="txt"><span class="nm">${esc(sub.title)}</span>
+        <span class="meta"><span class="mi">${ar(sub.exams)} امتحان</span></span></span>
+        <span class="row-cta">${chev('is-open')}</span></div>`).join('')}` : ''}
+      ${hitExams.length ? `<p class="hint">امتحانات</p><div class="stack">${hitExams.map((e) => `<button type="button" class="mrow" data-exam-go="${esc(e.id)}">
+        <span class="mrow-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 4h9l4 4v12H6z"/><path d="M9 12h6"/><path d="M9 16h4"/></svg></span>
+        <span class="txt"><span class="nm">${esc(e.title)}</span><span class="meta"><span class="mi">${esc(e.subject_title)}</span><span class="msep">·</span><span class="mi">${ar(e.question_count)} سؤال</span></span></span>
+        <span class="row-cta">${chev('is-open')}</span></button>`).join('')}</div>` : ''}
+      ${hitMedia.length ? `<p class="hint">فيديوهات وكتب</p><div class="stack">${hitMedia.map(mediaRow).join('')}</div>` : ''}
+      ${(!hitSubjects.length && !hitExams.length && !hitMedia.length) ? '<p class="hint">مفيش حاجة بالاسم ده.</p>' : ''}
+    `;
+    bindRows();
+  }
+
+  function bindRows() {
+    app.querySelectorAll('[data-subject]').forEach((row) => {
+      const go = () => nav(`#/subject/${row.dataset.subject}`);
+      row.onclick = go;
+      row.onkeydown = (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); go(); } };
+    });
+    app.querySelectorAll('[data-exam-go]').forEach((b) => { b.onclick = () => nav(`#/exam/${b.dataset.examGo}`); });
+    wireMedia();
+  }
+
+  mag.onclick = () => openSearch(box.hidden);
+  input.oninput = () => runSearch(input.value);
+  bindRows();
+}
 
 function mediaRow(m) {
   const isBook = m.kind === 'book';
@@ -360,7 +447,21 @@ async function subjectView(id) {
         </button>`).join('')
       : '<p class="hint">لسه مفيش امتحانات في المادة دي.</p>';
   } else if (subjSeg === 'sh') {
-    body = videos.length ? `<div class="stack">${videos.map(mediaRow).join('')}</div>` : '<p class="hint">لسه مفيش فيديوهات في المادة دي.</p>';
+    body = videos.length ? `<div class="vlist">${videos.map((m, i) => `
+      <article class="vcard" data-vid="${esc(m.id)}">
+        <div class="vhead">
+          <span class="vt"><span class="vn">${ar(i + 1)}</span>${esc(m.title)}</span>
+        </div>
+        <div class="vbody">
+          <button type="button" class="vplay" data-play="${esc(m.id)}">
+            <span class="vplay-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M10 8.4 16 12l-6 3.6z"/></svg></span>
+            <span>دوس للتشغيل</span>
+          </button>
+        </div>
+        <div class="vfoot">
+          <a class="linkbtn" data-dl="${esc(m.id)}" href="#" target="_blank" rel="noopener" hidden>تحميل الفيديو</a>
+        </div>
+      </article>`).join('')}</div>` : '<p class="hint">لسه مفيش فيديوهات في المادة دي.</p>';
   } else {
     body = books.length ? `<div class="stack">${books.map(mediaRow).join('')}</div>` : '<p class="hint">لسه مفيش كتب في المادة دي.</p>';
   }
@@ -385,6 +486,34 @@ async function subjectView(id) {
   app.querySelectorAll('[data-seg]').forEach((b) => { b.onclick = () => { subjSeg = b.dataset.seg; subjectView(id); }; });
   app.querySelectorAll('[data-exam]').forEach((b) => { b.onclick = () => nav(`#/exam/${b.dataset.exam}`); });
   wireMedia();
+  app.querySelectorAll('[data-play]').forEach((btn) => {
+    btn.onclick = async () => {
+      const id = btn.dataset.play;
+      const card = btn.closest('[data-vid]');
+      btn.disabled = true;
+      btn.querySelector('span:last-child').textContent = 'بنجهز الفيديو…';
+      try {
+        let link;
+        try {
+          link = await api('POST', '/api/media/link', { media_id: id });
+        } catch (e1) {
+          if (e1.status === 403) {
+            btn.querySelector('span:last-child').textContent = 'بنشترك في المادة…';
+            await api('POST', '/api/enroll', { subject_id: subject.id });
+            link = await api('POST', '/api/media/link', { media_id: id });
+          } else { throw e1; }
+        }
+        const holder = card.querySelector('.vbody');
+        holder.innerHTML = `<video class="player" controls autoplay playsinline src="${esc(link.url)}"></video>`;
+        const dl = card.querySelector('[data-dl]');
+        if (dl) { dl.href = link.url; dl.hidden = false; }
+      } catch (err) {
+        btn.disabled = false;
+        btn.querySelector('span:last-child').textContent = 'دوس للتشغيل';
+        toast(err.message, true);
+      }
+    };
+  });
   if (!enrolled) {
     const btn = document.getElementById('enroll');
     if (btn) btn.onclick = async () => {
