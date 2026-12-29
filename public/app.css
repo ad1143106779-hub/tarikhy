@@ -854,3 +854,77 @@ input[type="file"] {
 }
 
 .dir-opt.is-on { border-color: var(--accent-line); background: var(--accent-soft); color: var(--accent-strong); font-weight: 700; }
+
+/* الافتتاحية الحالية مقفولة على ألوانها الحالية لحد ما يعتمد الجديدة */
+.intro {
+    background:
+        radial-gradient(120% 80% at 50% 30%, rgba(126, 201, 178, 0.12) 0%, rgba(11, 8, 6, 0) 62%),
+        #0b0806;
+}
+.intro-mark { color: #7ec9b2; border-color: rgba(126, 201, 178, 0.4); background: #1d1613; }
+.intro-word { color: #f6efe7; }
+.intro-rule { background: linear-gradient(90deg, transparent, #7ec9b2, transparent); }
+
+/* ---------- افتتاحية اتجاه B (تحت التجربة) ---------- */
+.intro-b {
+    position: fixed;
+    inset: 0;
+    z-index: 91;
+    display: grid;
+    place-items: center;
+    background: #101322;
+    opacity: 0;
+    transition: opacity 260ms var(--e-out);
+}
+
+.intro-b.is-in { opacity: 1; }
+.intro-b.is-out { opacity: 0; }
+
+.ib-inner {
+    display: grid;
+    justify-items: center;
+    gap: 18px;
+    transform: scale(0.985);
+    transition: transform 1500ms cubic-bezier(0.22, 0.61, 0.36, 1);
+}
+
+.intro-b.is-in .ib-inner { transform: scale(1.02); }
+
+.ib-mark {
+    width: 92px;
+    height: 92px;
+    color: #e6a86a;
+    filter: drop-shadow(0 18px 40px rgba(230, 168, 106, 0.35));
+}
+
+.ib-mark path {
+    stroke-dasharray: 120;
+    stroke-dashoffset: 120;
+    transition: stroke-dashoffset 620ms cubic-bezier(0.22, 0.61, 0.36, 1);
+}
+
+.intro-b.is-in .ib-p1 { stroke-dashoffset: 0; transition-delay: 40ms; }
+.intro-b.is-in .ib-p2 { stroke-dashoffset: 0; transition-delay: 110ms; }
+.intro-b.is-in .ib-p3 { stroke-dashoffset: 0; transition-delay: 200ms; }
+
+.ib-rule {
+    width: 0;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, rgba(230, 168, 106, 0.85), transparent);
+    transition: width 700ms cubic-bezier(0.22, 0.61, 0.36, 1) 420ms;
+}
+
+.intro-b.is-in .ib-rule { width: 168px; }
+
+.ib-word {
+    font-family: "Noto Kufi Arabic", "IBM Plex Sans Arabic", sans-serif;
+    font-size: 1.05rem;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    color: #f2f1f7;
+    opacity: 0;
+    transform: translateY(6px);
+    transition: opacity 420ms var(--e-out) 560ms, transform 520ms var(--e-out) 560ms;
+}
+
+.intro-b.is-in .ib-word { opacity: 1; transform: none; }
