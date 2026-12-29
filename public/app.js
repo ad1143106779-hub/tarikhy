@@ -149,8 +149,9 @@ async function fillNotifications() {
         <span class="notif-t">${esc(r.exam_title)}</span>
         <span class="notif-s">${ar(r.score)} من ${ar(r.total)} · ${ar(r.percent)}٪ · ${fmtDate(r.submitted_at)}</span>
       </a>`).join('');
-    const pending = state.enrolled.length ? '' : '<p class="hint">لسه مشتركتش في أي مادة — افتح المواد واشترك.</p>';
-    body.innerHTML = (items || '<p class="hint">مفيش نتايج لسه. أول امتحان تخلصه هيظهر هنا.</p>') + pending;
+    if (items) body.innerHTML = items;
+    else if (state.enrolled.length) body.innerHTML = '<p class="hint">مفيش نتايج لسه. أول امتحان تخلصه هيظهر هنا.</p>';
+    else body.innerHTML = '<p class="hint">لسه مشترك في مادة — افتح المواد واشترك.</p>';
   } catch (err) {
     body.innerHTML = `<p class="hint">${esc(err.message)}</p>`;
   }
@@ -840,7 +841,22 @@ async function route() {
   nav('#/');
 }
 
+function playIntro() {
+  const el = document.getElementById('intro');
+  if (!el) return;
+  let seen = false;
+  try { seen = sessionStorage.getItem('introSeen') === '1'; } catch {}
+  const reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (seen || reduce) { el.remove(); return; }
+  try { sessionStorage.setItem('introSeen', '1'); } catch {}
+  el.hidden = false;
+  requestAnimationFrame(() => el.classList.add('is-in'));
+  setTimeout(() => { el.classList.add('is-out'); }, 780);
+  setTimeout(() => el.remove(), 1180);
+}
+
 async function boot() {
+  playIntro();
   try {
     const me = await api('GET', '/api/me');
     state.user = me.user;
