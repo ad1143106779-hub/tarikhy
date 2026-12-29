@@ -446,3 +446,87 @@ tr:last-child td { border-bottom: 0; }
 }
 
 .msep { margin: 0 5px; opacity: 0.55; }
+
+/* ---------- التنبيهات ---------- */
+.bell { position: relative; }
+.bell-dot { position: absolute; top: 9px; inset-inline-end: 10px; width: 7px; height: 7px; border-radius: 50%; background: var(--accent); }
+
+.notif {
+    position: fixed;
+    z-index: 55;
+    inset-inline: 12px;
+    top: 68px;
+    margin: 0 auto;
+    max-width: 440px;
+    padding: 12px 14px 6px;
+    border: 1px solid var(--line-2);
+    border-radius: 16px;
+    background: rgba(23, 17, 14, 0.98);
+    box-shadow: var(--shadow-3);
+    animation: card-in var(--dur-3) var(--e-out) both;
+}
+
+.notif-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; font-size: 14px; }
+.notif-body { display: grid; gap: 6px; padding-bottom: 6px; max-height: 60vh; overflow: auto; }
+
+.notif-row {
+    display: grid;
+    gap: 2px;
+    padding: 9px 10px;
+    border-radius: 11px;
+    border: 1px solid var(--line);
+    background: var(--surface-2);
+    text-decoration: none;
+    color: inherit;
+}
+
+.notif-t { font-size: 13.5px; font-weight: 600; color: var(--text); }
+.notif-s { font-size: 12px; color: var(--text-3); }
+
+/* ---------- بحث المواد ---------- */
+.mat-search { margin: 0 0 12px; }
+
+.mat-search input {
+    width: 100%;
+    padding: 11px 13px;
+    border: 1px solid var(--line-2);
+    border-radius: 12px;
+    background: var(--surface-2);
+    color: var(--text);
+    font: inherit;
+    font-size: 14px;
+}
+
+/* ---------- الفيديوهات جوه المادة ---------- */
+.vlist { display: grid; gap: 12px; }
+
+.vcard {
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    background: var(--surface-flat);
+    overflow: hidden;
+}
+
+.vhead { padding: 12px 14px 10px; }
+.vt { display: flex; gap: 8px; align-items: baseline; font-size: 14.5px; font-weight: 600; color: var(--text); }
+.vn { color: var(--accent); font-size: 12.5px; }
+
+.vbody { background: #000; }
+
+.vplay {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    border: 0;
+    background: radial-gradient(circle at 50% 45%, rgba(126, 201, 178, 0.16), rgba(0, 0, 0, 0.9) 70%);
+    color: var(--accent-strong);
+    font: inherit;
+    font-size: 13.5px;
+    cursor: pointer;
+}
+
+.vplay-ic svg { width: 42px; height: 42px; }
+.vfoot { padding: 8px 14px; }
