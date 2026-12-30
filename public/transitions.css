@@ -1,0 +1,36 @@
+/* حركات المنصة القديمة: دخول الصفحة بميل خفيف، وتتابع بسيط في صفوف المواد */
+@keyframes viewIn {
+  from { opacity: 0; transform: translateY(4px); }
+  to   { opacity: 1; transform: none; }
+}
+
+#app > * {
+  animation: viewIn var(--dur-2, 260ms) var(--e-out, cubic-bezier(0.32, 0.72, 0, 1)) both;
+}
+
+/* تتابع الصفوف: نفس توقيت القديم، بفرق 22 مللي بين كل صف */
+.row:nth-child(1) { animation-delay: 0ms; }
+.row:nth-child(2) { animation-delay: 22ms; }
+.row:nth-child(3) { animation-delay: 44ms; }
+.row:nth-child(4) { animation-delay: 66ms; }
+.row:nth-child(5) { animation-delay: 88ms; }
+.row:nth-child(6) { animation-delay: 110ms; }
+.row:nth-child(7) { animation-delay: 132ms; }
+.row:nth-child(8) { animation-delay: 154ms; }
+.row:nth-child(n+9) { animation-delay: 176ms; }
+.row { animation: viewIn var(--dur-2, 260ms) var(--e-out, cubic-bezier(0.32, 0.72, 0, 1)) both; }
+
+/* ضغطة الزرار: نفس إحساس القديم */
+button, .row, .navlink, .tab {
+  transition: transform var(--dur-1, 160ms) var(--e-out, cubic-bezier(0.32, 0.72, 0, 1)),
+              background-color var(--dur-1, 160ms) var(--e-out, cubic-bezier(0.32, 0.72, 0, 1)),
+              border-color var(--dur-1, 160ms) var(--e-out, cubic-bezier(0.32, 0.72, 0, 1)),
+              color var(--dur-1, 160ms) var(--e-out, cubic-bezier(0.32, 0.72, 0, 1)),
+              box-shadow 240ms cubic-bezier(0.32, 0.72, 0, 1);
+}
+button:active, .row:active, .navlink:active, .tab:active { transform: scale(0.985); }
+
+@media (prefers-reduced-motion: reduce) {
+  #app > *, .row { animation: none; }
+  button:active, .row:active, .navlink:active, .tab:active { transform: none; }
+}
