@@ -936,3 +936,26 @@ input[type="file"] {
 .intro-b[hidden],
 .notif[hidden],
 .toast[hidden] { display: none !important; }
+
+/* ---------- ملف مش متاح ---------- */
+.mrow.is-off { opacity: 0.72; cursor: default; }
+.off-note { color: var(--danger); font-weight: 600; }
+
+.vcard.is-off { opacity: 0.85; }
+
+.voff {
+    display: grid;
+    place-items: center;
+    gap: 6px;
+    aspect-ratio: 16 / 9;
+    background: var(--surface-2);
+    color: var(--text-3);
+    border-bottom: 1px solid var(--line);
+}
+
+.voff-ic svg { width: 30px; height: 30px; }
+.voff-t { font-size: 14px; font-weight: 700; color: var(--text-2); }
+.voff-s { font-size: 12px; color: var(--text-3); }
+
+.off-card { text-align: center; padding: 28px 16px; }
+.off-t { margin: 0 0 6px; font-size: 16px; font-weight: 700; color: var(--text); }
