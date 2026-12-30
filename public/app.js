@@ -904,8 +904,9 @@ async function accountView() {
         <p class="muted tiny">لما تغيّرها، كل الأجهزة التانية بتخرج تلقائي.</p>
         <div id="pw-msg"></div>
         <form id="pw-form">
-          <div class="field"><label>كلمة السر الحالية</label><input type="password" name="current" required></div>
-          <div class="field"><label>كلمة السر الجديدة</label><input type="password" name="next" required></div>
+          <div class="field"><label>كلمة السر الحالية</label><input type="password" name="current" autocomplete="current-password" required></div>
+          <div class="field"><label>كلمة السر الجديدة</label><input type="password" name="next" autocomplete="new-password" required></div>
+          <div class="field"><label>تأكيد كلمة السر الجديدة</label><input type="password" name="confirm" autocomplete="new-password" required></div>
           <button class="btn sm" type="submit">تغيير كلمة السر</button>
         </form>
       </section>
@@ -1002,6 +1003,10 @@ async function accountView() {
   document.getElementById('pw-form').onsubmit = async (e) => {
     e.preventDefault();
     const fd = new FormData(e.target);
+    if (String(fd.get('next')) !== String(fd.get('confirm'))) {
+      document.getElementById('pw-msg').innerHTML = '<div class="error-box">كلمة السر الجديدة وتأكيدها مش زي بعض</div>';
+      return;
+    }
     try {
       await api('POST', '/api/auth/password', { current: fd.get('current'), next: fd.get('next') });
       document.getElementById('pw-msg').innerHTML = '<div class="ok-box">تم التغيير، وكل الجلسات القديمة اتقفلت.</div>';
