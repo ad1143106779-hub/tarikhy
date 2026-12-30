@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>منصة تاريخي — صيانة</title>
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#0b0806">
+<link rel="icon" href="/assets/icon-32.png" sizes="32x32">
+<link rel="stylesheet" href="/assets/fonts/fonts.css">
+<style>
+  :root {
+    color-scheme: dark;
+    --bg: #0b0806;
+    --text: #f6efe7;
+    --text-2: rgba(246, 239, 231, 0.72);
+    --accent: #7ec9b2;
+    --accent-soft: rgba(126, 201, 178, 0.12);
+    --accent-line: rgba(126, 201, 178, 0.4);
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: "Noto Sans Arabic", "Noto Kufi Arabic", system-ui, -apple-system, "Segoe UI", Tahoma, sans-serif;
+    display: grid;
+    place-items: center;
+    padding: 28px;
+    text-align: center;
+    overflow: hidden;
+  }
+  body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    background:
+      radial-gradient(120% 70% at 50% 0%, rgba(126, 201, 178, 0.16) 0%, rgba(126, 201, 178, 0.04) 34%, rgba(11, 8, 6, 0) 70%),
+      radial-gradient(90% 60% at 50% 100%, rgba(126, 201, 178, 0.08) 0%, rgba(11, 8, 6, 0) 72%),
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='64' viewBox='0 0 64 64'%3E%3Cg fill='none' stroke='%237ec9b2' stroke-opacity='0.10' stroke-width='0.9'%3E%3Cpath d='M32 0 64 32 32 64 0 32z'/%3E%3Cpath d='M32 16 48 32 32 48 16 32z'/%3E%3C/g%3E%3C/svg%3E");
+    background-repeat: no-repeat, no-repeat, repeat;
+    background-size: auto, auto, 64px 64px;
+    pointer-events: none;
+  }
+  .wrap { position: relative; max-width: 420px; }
+  .mark {
+    width: 104px;
+    height: 104px;
+    margin: 0 auto 22px;
+    display: grid;
+    place-items: center;
+    border-radius: 26px;
+    color: var(--accent);
+    border: 1px solid var(--accent-line);
+    background: #1d1613;
+    box-shadow: 0 0 0 10px rgba(126, 201, 178, 0.05), 0 30px 70px -30px rgba(126, 201, 178, 0.55);
+    animation: pulse 3.2s cubic-bezier(0.32, 0.72, 0, 1) infinite;
+  }
+  .mark svg { width: 52px; height: 52px; }
+  @keyframes pulse {
+    0%, 100% { box-shadow: 0 0 0 10px rgba(126, 201, 178, 0.05), 0 30px 70px -30px rgba(126, 201, 178, 0.5); }
+    50% { box-shadow: 0 0 0 16px rgba(126, 201, 178, 0.08), 0 34px 84px -28px rgba(126, 201, 178, 0.72); }
+  }
+  h1 {
+    margin: 0 0 10px;
+    font-family: "Noto Kufi Arabic", "Noto Sans Arabic", sans-serif;
+    font-size: 1.35rem;
+    font-weight: 600;
+    letter-spacing: 0;
+  }
+  p { margin: 0; color: var(--text-2); font-size: 14.5px; line-height: 1.9; }
+  .rule {
+    width: 132px;
+    height: 1px;
+    margin: 18px auto;
+    background: linear-gradient(90deg, transparent, var(--accent), transparent);
+    opacity: 0.8;
+  }
+  .note { font-size: 12.5px; color: rgba(246, 239, 231, 0.5); margin-top: 14px; }
+  @media (prefers-reduced-motion: reduce) { .mark { animation: none; } }
+</style>
+</head>
+<body>
+  <main class="wrap">
+    <div class="mark" aria-hidden="true">
+      <svg viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M50 30 C42 23 28 21 18 27 L18 66 C28 60 42 62 50 68"/>
+        <path d="M50 30 C58 23 72 21 82 27 L82 66 C72 60 58 62 50 68"/>
+        <path d="M50 30 V68"/>
+      </svg>
+    </div>
+    <h1>المنصة بتتحدّث</h1>
+    <div class="rule"></div>
+    <p>بننقل المنصة على النسخة الجديدة اللي شكّلها زي القديمة بالظبط. الشغل شغّال دلوقتي والمنصة هترجع خلال وقت قصير.</p>
+    <p class="note">لو حاولت تفتح ولسه بتتحدّث، استنى شوية وجرّب تاني.</p>
+  </main>
+</body>
+</html>
