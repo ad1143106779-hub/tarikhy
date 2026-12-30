@@ -6,9 +6,7 @@
     // والنهاري بقى الخيار التاني اللي المستخدم بيختاره بنفسه.
     var theme = saved === 'light' || saved === 'dark' ? saved : 'dark';
     document.documentElement.dataset.theme = theme;
-    var dir = new URLSearchParams(location.search).get('dir') || localStorage.getItem('dir') || 'classic';
-    if (dir === 'a' || dir === 'b' || dir === 'c') document.documentElement.dataset.dir = dir;
-    else document.documentElement.dataset.dir = 'classic';
+    document.documentElement.dataset.dir = 'classic';
   } catch (e) {
     document.documentElement.dataset.theme = 'dark';
   }
