@@ -1,0 +1,16 @@
+/* خط كوفي تقيل حقيقي (وزن 800) للعناوين — Noto Kufi Arabic Variable مثبّت على 800 */
+@font-face {
+  font-family: "Kufi Heavy";
+  font-style: normal;
+  font-weight: 800;
+  font-display: swap;
+  src: url("/assets/fonts/kufi-800.woff2") format("woff2");
+}
+
+h1, h2, h3, h4,
+.hero-title, .page-title, .brand-name, .brand-title,
+[class*="title"], [class*="heading"] {
+  font-family: "Kufi Heavy", "Noto Kufi Arabic", "Noto Sans Arabic", system-ui, Tahoma, sans-serif !important;
+  font-weight: 800 !important;
+  font-synthesis-weight: none;
+}
