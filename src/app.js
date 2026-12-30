@@ -24,7 +24,7 @@ export async function handle(req, env) {
   // sense that they also require the double-submit pair once a cookie exists.
   if (method !== 'GET' && method !== 'HEAD') {
     const ok = await A.csrfValid(env, req, session);
-    const csrfExempt = path === '/api/auth/login' || path === '/api/auth/signup' || path === '/api/auth/reset' || path === '/api/auth/request-reset' || path === '/api/setup';
+    const csrfExempt = path === '/api/auth/login' || path === '/api/auth/signup' || path === '/api/auth/reset' || path === '/api/auth/request-reset' || path === '/api/auth/admin-code' || path === '/api/setup';
     if (!ok && !csrfExempt) {
       return U.fail(403, 'csrf', 'الطلب مرفوض: رمز الحماية غير صحيح');
     }
@@ -39,12 +39,19 @@ export async function handle(req, env) {
     if (path === '/api/auth/login' && method === 'POST') return await login(ctx);
     if (path === '/api/auth/reset' && method === 'POST') return await resetWithCode(ctx);
     if (path === '/api/auth/request-reset' && method === 'POST') return await requestReset(ctx);
+    if (path === '/api/auth/admin-code' && method === 'POST') return await adminCodeLogin(ctx);
     if (path === '/api/setup' && method === 'POST') return await setupOwner(ctx);
     if (path === '/api/public/info' && method === 'GET') return await publicInfo(ctx);
     if (path === '/api/alerts' && method === 'GET') return await alertsFeed(ctx);
 
     // ---- authenticated ----
     if (!session) return U.fail(401, 'auth', 'لازم تسجل دخول');
+
+    // جلسة كود المسؤول: لوحة الإدارة وبس
+    if (session.scope === 'admin') {
+      const allowed = path.startsWith('/api/admin/') || path === '/api/me' || path === '/api/auth/logout';
+      if (!allowed) return U.fail(403, 'admin_scope', 'الجلسة دي للوحة الإدارة بس');
+    }
 
     if (path === '/api/me' && method === 'GET') return await me(ctx);
     if (path === '/api/me/profile' && method === 'POST') return await updateProfile(ctx);
@@ -234,9 +241,40 @@ async function changePassword(ctx) {
   const hash = await A.hashPassword(body.next);
   await ctx.env.db.run('UPDATE users SET password_hash = ?, password_changed_at = ? WHERE id = ?', [hash, U.nowISO(), user.id]);
   await A.revokeAllForUser(ctx.env, user.id);
+  await A.revokeAdminCodeSessions(ctx.env, user.id);
   await audit(ctx, 'password_change', 'user', user.id, {});
   const s = await A.createSession(ctx.env, user.id, ctx.req);
   return withCookies({ ok: true, csrf: s.csrf }, s.cookies);
+}
+
+// دخول كمسؤول بكود ثابت: الكود متخزن مشفّر في الداتابيز، والحد ٥ محاولات في ١٥ دقيقة
+async function adminCodeLogin(ctx) {
+  const { env, req } = ctx;
+  const body = await U.readJson(req);
+  const code = U.str(body.code, 40).replace(/\s+/g, '');
+  const ip = U.clientIp(req);
+
+  await A.ensureAdminCodeTables(env);
+  await throttleCheck(env, `admincode:${ip}`, 5, 15);
+  await throttleCheck(env, 'admincode:all', 30, 15);
+
+  const stored = await A.getSetting(env, 'admin_code_hash');
+  if (!stored) throw bad('كود المسؤول مش متظبط على السيرفر', 503);
+
+  const ok = code.length > 0 && (await A.verifyPassword(code, stored));
+  if (!ok) {
+    await throttleFail(env, `admincode:${ip}`);
+    await throttleFail(env, 'admincode:all');
+    await audit({ ...ctx, session: { user: { id: null, name: 'كود مسؤول' } } }, 'admin_code_failed', 'user', null, { ip });
+    throw bad('الكود غلط', 401);
+  }
+
+  const owner = await env.db.get("SELECT id, name, username, role, status FROM users WHERE role='owner' ORDER BY created_at LIMIT 1");
+  if (!owner || owner.status !== 'active') throw bad('مفيش حساب مسؤول شغّال', 503);
+
+  const s = await A.createAdminCodeSession(env, owner.id, req);
+  await audit({ ...ctx, session: { user: { id: owner.id, name: owner.name } } }, 'admin_code_login', 'user', owner.id, { ip });
+  return withCookies({ ok: true, csrf: s.csrf, expires_at: s.expiresAt }, s.cookies);
 }
 
 // طلب استعادة كلمة السر زي المنصة القديمة: الطالب بيكتب اسمه والطلب بيوصل للمدرس
