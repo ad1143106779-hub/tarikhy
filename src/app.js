@@ -561,7 +561,8 @@ async function myResults(ctx) {
 
 async function library(ctx) {
   const rows = await ctx.env.db.all(
-    `SELECT m.id, m.title, m.kind, m.subject_id, m.bytes, s.title AS subject_title
+    `SELECT m.id, m.title, m.kind, m.subject_id, m.bytes, s.title AS subject_title,
+            COALESCE(m.available, 1) AS available
        FROM media m LEFT JOIN subjects s ON s.id = m.subject_id
       WHERE m.is_hidden = 0 ORDER BY s.sort_order, m.sort_order, m.title`,
   );
@@ -573,6 +574,7 @@ async function mediaLink(ctx) {
   const mediaId = U.str(body.media_id, 60);
   const row = await ctx.env.db.get('SELECT * FROM media WHERE id = ? AND is_hidden = 0', [mediaId]);
   if (!row) return U.fail(404, 'not_found', 'الملف غير موجود');
+  if (row.available === 0) return U.fail(409, 'media_unavailable', 'الملف مش متاح حاليًا — هنرجّعه في أقرب وقت');
   const user = ctx.session.user;
   if (user.role !== 'owner' && row.subject_id) {
     const enrolled = await ctx.env.db.get('SELECT 1 AS ok FROM enrollments WHERE user_id = ? AND subject_id = ?', [user.id, row.subject_id]);
