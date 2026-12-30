@@ -309,6 +309,7 @@ function wirePassToggle() {
   });
 }
 
+// شاشة «نسيت كلمة السر» زي المنصة القديمة بالحرف: اسم + طلب للمسؤول
 function resetView() {
   app.className = 'card-plain';
   app.innerHTML = `
@@ -319,20 +320,59 @@ function resetView() {
         <p class="group-label">حسابك</p>
         <h3 class="group-heading">نسيت كلمة السر</h3>
       </div>
+      <div class="field">
+        <label class="field-label" for="auth-name">الاسم</label>
+        <input class="input" id="auth-name" placeholder="اسمك" autocomplete="username">
+      </div>
+      <p class="hint">اكتب اسمك اللي سجلت بيه، والطلب هيوصل لمسؤول المنصة وهو اللي بيحطلك باسورد جديد.</p>
       <div id="reset-error"></div>
       <form id="reset-form">
-        <div class="field">
-          <label class="field-label" for="username">الاسم أو اسم المستخدم</label>
-          <input class="input" id="username" name="username" placeholder="اسمك" required>
+        <div class="actions">
+          <button class="btn is-primary" type="submit">ابعت طلب لمسؤول المنصة</button>
+          <button class="btn" type="button" data-go="login">رجوع لتسجيل الدخول</button>
         </div>
-        <div class="field">
-          <label class="field-label" for="code">الكود من المدرس</label>
-          <input class="input" id="code" name="code" placeholder="مثال: A1B2C3D4" required>
-        </div>
-        <div class="field">
-          <label class="field-label" for="password">الباسورد الجديد</label>
+      </form>
+    </div>
+  </div>`;
+  syncShell('auth');
+  wireShell();
+  const back = app.querySelector('[data-go="login"]');
+  if (back) back.onclick = () => nav('#/auth');
+  const form = document.getElementById('reset-form');
+  form.onsubmit = async (e) => {
+    e.preventDefault();
+    const name = document.getElementById('auth-name').value.trim();
+    const btn = form.querySelector('button[type=submit]');
+    btn.disabled = true;
+    try {
+      await api('POST', '/api/auth/request-reset', { name });
+      document.getElementById('reset-error').innerHTML = '<div class="ok-box">تم إرسال الطلب للمسؤول.</div>';
+      form.reset();
+    } catch (err) {
+      document.getElementById('reset-error').innerHTML = `<div class="error-box">${esc(err.message)}</div>`;
+    }
+    btn.disabled = false;
+  };
+}
+
+// مسار الكود القديم: متاح للمدرس من غير لينك ظاهر
+function resetCodeView() {
+  app.className = 'card-plain';
+  app.innerHTML = `
+  <div class="view view-auth">
+    ${AUTH_SEAL}
+    <div class="body body-auth">
+      <div class="group">
+        <p class="group-label">حسابك</p>
+        <h3 class="group-heading">استعادة بكود</h3>
+      </div>
+      <div id="reset-error"></div>
+      <form id="reset-form">
+        <div class="field"><label class="field-label" for="username">الاسم أو اسم المستخدم</label><input class="input" id="username" name="username" required></div>
+        <div class="field"><label class="field-label" for="code">الكود من المدرس</label><input class="input" id="code" name="code" required></div>
+        <div class="field"><label class="field-label" for="password">الباسورد الجديد</label>
           <div class="pass-wrap">
-            <input class="input" id="password" name="password" type="password" placeholder="باسورد خاص بيك" required>
+            <input class="input" id="password" name="password" type="password" required>
             <button type="button" class="pass-toggle" data-pass-toggle="password" aria-label="إظهار الباسورد">${EYE}</button>
           </div>
         </div>
@@ -911,14 +951,7 @@ async function accountView() {
         </form>
       </section>
 
-      <section class="set-card">
-        <h3 class="set-t">الاتجاه البصري</h3>
-        <p class="muted tiny">كل اتجاه له شخصيته الكاملة؛ بيتحفظ على الجهاز.</p>
-        <div class="dir-row">
-          ${[['classic', 'المنصة القديمة (الأصل)'], ['a', 'A · ورق أخضر'], ['b', 'B · نيلي عميق'], ['c', 'C · ضوء نهاري']].map(([k, label]) => `
-            <button type="button" class="dir-opt${(document.documentElement.dataset.dir || 'a') === k ? ' is-on' : ''}" data-dir-pick="${k}">${label}</button>`).join('')}
-        </div>
-      </section>
+      
 
       ${document.documentElement.dataset.dir ? '' : `<section class="set-card">
         <h3 class="set-t">المظهر</h3>
@@ -1045,6 +1078,7 @@ const routes = [
   [/^#?\/?$/, () => (state.user ? homeView() : authView('login'))],
   [/^#\/auth$/, () => authView('login')],
   [/^#\/reset$/, () => resetView()],
+    [/^#\/reset-code$/, () => resetCodeView()],
   [/^#\/subject\/([^/]+)$/, (m) => subjectView(dec(m[1]))],
   [/^#\/exam\/([^/]+)$/, (m) => examView(dec(m[1]))],
   [/^#\/attempt\/([^/]+)$/, (m) => resultView(dec(m[1]))],
@@ -1058,7 +1092,7 @@ const routes = [
 async function route() {
   clearInterval(examTimer);
   const hash = location.hash || '#/';
-  if (!state.user && hash !== '#/auth' && hash !== '#/reset' && hash !== '#/') {
+  if (!state.user && hash !== '#/auth' && hash !== '#/reset' && hash !== '#/reset-code' && hash !== '#/') {
     return authView('login');
   }
   for (const [re, fn] of routes) {
