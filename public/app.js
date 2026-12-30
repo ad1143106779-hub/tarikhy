@@ -439,6 +439,16 @@ async function homeView() {
 
 function mediaRow(m) {
   const isBook = m.kind === 'book';
+  const off = m.available === 0;
+  if (off) {
+    return `<div class="mrow is-off" aria-disabled="true">
+      <span class="mrow-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 7v6"/><path d="M12 17h.01"/><circle cx="12" cy="12" r="8.6"/></svg></span>
+      <span class="txt">
+        <span class="nm">${esc(m.title)}</span>
+        <span class="meta"><span class="mi off-note">الملف مش متاح حاليًا</span></span>
+      </span>
+    </div>`;
+  }
   return `<button type="button" class="mrow" data-media="${esc(m.id)}">
     <span class="mrow-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${isBook
       ? '<path d="M4 5.5h6.5A2.5 2.5 0 0 1 13 8v11a2 2 0 0 0-2-2H4z"/><path d="M20 5.5h-6.5A2.5 2.5 0 0 0 11 8v11a2 2 0 0 1 2-2h7z"/>'
@@ -495,18 +505,22 @@ async function subjectView(id) {
       : '<p class="hint">لسه مفيش امتحانات في المادة دي.</p>';
   } else if (subjSeg === 'sh') {
     body = videos.length ? `<div class="vlist">${videos.map((m, i) => `
-      <article class="vcard" data-vid="${esc(m.id)}">
+      <article class="vcard${m.available === 0 ? ' is-off' : ''}" data-vid="${esc(m.id)}">
         <div class="vhead">
           <span class="vt"><span class="vn">${ar(i + 1)}</span>${esc(m.title)}</span>
         </div>
-        <div class="vbody">
+        ${m.available === 0 ? `<div class="vbody voff">
+          <span class="voff-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 7v6"/><path d="M12 17h.01"/><circle cx="12" cy="12" r="8.6"/></svg></span>
+          <span class="voff-t">الملف مش متاح حاليًا</span>
+          <span class="voff-s">هنرجّعه في أقرب وقت</span>
+        </div>` : `<div class="vbody">
           <button type="button" class="vplay" data-play="${esc(m.id)}">
             <span class="vplay-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M10 8.4 16 12l-6 3.6z"/></svg></span>
             <span>دوس للتشغيل</span>
           </button>
-        </div>
+        </div>`}
         <div class="vfoot">
-          <a class="linkbtn" data-dl="${esc(m.id)}" href="#" target="_blank" rel="noopener" hidden>تحميل الفيديو</a>
+          ${m.available === 0 ? '' : `<a class="linkbtn" data-dl="${esc(m.id)}" href="#" target="_blank" rel="noopener" hidden>تحميل الفيديو</a>`}
         </div>
       </article>`).join('')}</div>` : '<p class="hint">لسه مفيش فيديوهات في المادة دي.</p>';
   } else {
@@ -787,6 +801,17 @@ async function watchView(id) {
   try {
     link = await api('POST', '/api/media/link', { media_id: id });
   } catch (err) {
+    if (err.status === 409 || err.code === 'media_unavailable') {
+      return paint('library', `
+        <div class="view view-subj">
+          <div class="user"><span class="user-name">${esc(item.title || 'الملف')}</span>
+            <span class="user-actions"><a class="linkbtn back-link" href="#/library"><span>رجوع</span></a></span></div>
+          <div class="card off-card">
+            <p class="off-t">الملف مش متاح حاليًا</p>
+            <p class="hint">هنرجّعه في أقرب وقت. لو محتاجه دلوقتي كلّم المدرس.</p>
+          </div>
+        </div>`);
+    }
     const needEnroll = err.status === 403 && item.subject_id;
     paint('library', `
       <div class="view view-subj">
