@@ -1,0 +1,45 @@
+/* شاشة الدخول بشكل المنصة القديم: الكارت شفاف، والختم والفورم على صفحة واحدة */
+.card.card-plain,
+.card-plain {
+  background: transparent !important;
+  border: 0 !important;
+  box-shadow: none !important;
+  padding: 0 !important;
+  min-height: 0 !important;
+  backdrop-filter: none !important;
+}
+
+.view-auth .masthead {
+  margin: 0 auto 8px;
+}
+
+.view-auth .body-auth {
+  margin-top: 0;
+}
+
+/* نفس ترتيب القديم: المسافة بين الختم والعنوان وبين الفورم */
+.view-auth .masthead + .body-auth {
+  margin-top: 4px;
+}
+
+@media (max-width: 520px) {
+  .view-auth .masthead { margin-top: 6px; }
+}
+
+/* الحقول المخفية تفضل مخفية حتى لو الكلاس بيديها display */
+.view-auth .field[hidden],
+.view-auth [hidden] { display: none !important; }
+
+/* ترتيب الختم فوق العنوان في نص الشاشة، زي القديم */
+.view-auth .masthead {
+  display: grid !important;
+  justify-items: center;
+  align-content: start;
+  text-align: center;
+  gap: 14px;
+  padding: 18px 0 10px;
+  min-height: 0 !important;
+}
+.view-auth .auth-seal { margin: 0 auto; }
+.view-auth .cover-title { margin: 0; display: grid; justify-items: center; text-align: center; }
+.view-auth .title-ink { display: inline-block; }
