@@ -1,0 +1,14 @@
+/* الشريط العلوي بيمشي فوق المحتوى — نخليه معتم عشان العنوان ما يبانش تحته */
+html { scroll-padding-top: 84px; }
+
+.topbar {
+  background: var(--bg-deep) !important;
+  border-bottom: 1px solid var(--line);
+  box-shadow: 0 10px 24px -22px rgba(0, 0, 0, 0.9);
+}
+
+/* مساحة كافية تحت الشريط في كل الصفحات */
+@media (max-width: 899px) {
+  body.is-app .main .page { padding-top: 18px; }
+  .page-head, .frame > .card:first-child, .view > .h-row:first-child { scroll-margin-top: 84px; }
+}
