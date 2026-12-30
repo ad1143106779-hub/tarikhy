@@ -168,10 +168,25 @@ async function serveStatic(req, res, url) {
   }
 }
 
+const MAINTENANCE_ON = fs.existsSync(path.join(PUBLIC_DIR, 'maintenance.on'));
+if (MAINTENANCE_ON) console.log('maintenance mode ON');
+
 const server = http.createServer(async (req, res) => {
   const url = new URL(req.url, `http://${req.headers.host || 'localhost'}`);
   try {
     if (!url.pathname.startsWith('/api/') && !url.pathname.startsWith('/media/')) {
+      // وضع الصيانة: ملف واحد في public يشغّله، ومن غيره الموقع راجع طبيعي
+      if (MAINTENANCE_ON) {
+        const page = await fsp.readFile(path.join(PUBLIC_DIR, 'maintenance.html'));
+        res.writeHead(200, {
+          ...SECURITY_HEADERS,
+          'content-type': 'text/html; charset=utf-8',
+          'content-length': page.length,
+          'cache-control': 'no-store',
+          'retry-after': '600',
+        });
+        return res.end(req.method === 'HEAD' ? undefined : page);
+      }
       return await serveStatic(req, res, url);
     }
     const headers = new Headers();
