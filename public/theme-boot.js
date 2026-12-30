@@ -2,8 +2,9 @@
 (function () {
   try {
     var saved = localStorage.getItem('theme');
-    var theme = saved === 'light' || saved === 'dark' ? saved
-      : (window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark');
+    // الوضع الليلي (النعناعي على الأسود الخفيف) هو الأساسي زي المنصة القديمة،
+    // والنهاري بقى الخيار التاني اللي المستخدم بيختاره بنفسه.
+    var theme = saved === 'light' || saved === 'dark' ? saved : 'dark';
     document.documentElement.dataset.theme = theme;
     var dir = new URLSearchParams(location.search).get('dir') || localStorage.getItem('dir') || 'classic';
     if (dir === 'a' || dir === 'b' || dir === 'c') document.documentElement.dataset.dir = dir;
