@@ -44,6 +44,8 @@ function toast(msg, isErr = false) {
 // أرقام عربية هندية زي المنصة القديمة
 const AR_DIGITS = ['٠', '١', '٢', '٣', '٤', '٥', '٦', '٧', '٨', '٩'];
 const ar = (n) => String(n == null ? 0 : n).replace(/[0-9]/g, (d) => AR_DIGITS[Number(d)]);
+// نفس صيغة العدد في المنصة القديمة
+const qWord = (n) => `${ar(n)} ${n >= 3 && n <= 10 ? 'أسئلة' : 'سؤالًا'}`;
 
 // رسم كل مادة: نفس خطوط المنصة القديمة، مرسومة بالكود ومفيش أي طلب خارجي
 const SUBJECT_MOTIFS = {
@@ -602,18 +604,24 @@ async function subjectView(id) {
   let body = '';
   if (subjSeg === 'ex') {
     body = exams.length
-      ? exams.map((exam, i) => `
-        <button type="button" class="exrow" data-exam="${esc(exam.id)}">
+      ? (() => {
+        const next = exams.find((x) => x.best_score == null);
+        return exams.map((exam, i) => {
+          const done = exam.best_score != null;
+          const isNext = !done && next && next.id === exam.id;
+          return `<button type="button" class="exrow${isNext ? ' is-next' : ''}${done ? ' is-done' : ''}" data-exam="${esc(exam.id)}">
           <span class="num">${ar(i + 1)}</span>
           <span class="b">
             <span class="t">${esc(exam.title)}</span>
-            <span class="s">${ar(exam.duration_minutes)} دقيقة · ${ar(exam.question_count)} سؤال</span>
-            ${exam.best_score != null ? '' : (i === 0 ? '<span class="nx">كمّل من هنا</span>' : '')}
+            <span class="s">${esc(exam.description || exam.subtitle || '')}${(exam.description || exam.subtitle) ? ' · ' : ''}${qWord(exam.question_count)}</span>
+            ${isNext ? '<span class="nx">كمّل من هنا</span>' : ''}
           </span>
-          ${exam.best_score != null
-            ? `<span class="sc">${ar(exam.best_score)}٪</span>`
+          ${done
+            ? `<span class="sc${exam.best_score >= 60 ? '' : ' low'}">${ar(exam.best_score)}٪</span>`
             : '<span class="sc new">لم تحله</span>'}
-        </button>`).join('')
+        </button>`;
+        }).join('');
+      })()
       : '<p class="hint">لسه مفيش امتحانات في المادة دي.</p>';
   } else if (subjSeg === 'sh') {
     body = videos.length ? `<div class="vlist">${videos.map((m, i) => `
@@ -652,7 +660,6 @@ async function subjectView(id) {
         ${segBtn('sh', 'الشرح', videos.length)}
         ${segBtn('bk', 'الكتاب', books.length)}
       </div>
-      ${enrolled ? '' : '<div class="hint enroll-hint"><span>اشترك في المادة عشان تفتح الفيديوهات والكتب والامتحانات.</span><button type="button" class="btn is-primary sm" id="enroll">اشترك في المادة</button></div>'}
       ${body}
     </div>
   `);
