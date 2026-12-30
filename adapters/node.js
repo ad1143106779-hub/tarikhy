@@ -176,7 +176,9 @@ const server = http.createServer(async (req, res) => {
   try {
     if (!url.pathname.startsWith('/api/') && !url.pathname.startsWith('/media/')) {
       // وضع الصيانة: ملف واحد في public يشغّله، ومن غيره الموقع راجع طبيعي
-      if (MAINTENANCE_ON) {
+      const isPreview = url.pathname === '/preview' || url.pathname.startsWith('/preview/');
+      const isAsset = /\.(css|js|mjs|woff2?|ttf|png|jpe?g|webp|svg|ico|mp4|webm|json|webmanifest)$/i.test(url.pathname);
+      if (MAINTENANCE_ON && !isPreview && !isAsset) {
         const page = await fsp.readFile(path.join(PUBLIC_DIR, 'maintenance.html'));
         res.writeHead(200, {
           ...SECURITY_HEADERS,
