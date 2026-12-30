@@ -206,76 +206,82 @@ function paint(active, html) {
 
 // ------------------------------------------------------------------ auth view
 
+// شاشة الدخول بشكل المنصة القديم: ختم الكتاب فوق، والفورم في كارت .body-auth
+const AUTH_SEAL = `<header class="masthead">
+      <span class="auth-seal"><svg class="auth-logo" viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-width="4.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M50 30 C42 23 28 21 18 27 L18 66 C28 60 42 62 50 68"/><path d="M50 30 C58 23 72 21 82 27 L82 66 C72 60 58 62 50 68"/><path d="M50 30 V68"/></svg></span>
+      <h1 class="cover-title"><span class="title-ink">منصة تاريخي</span></h1>
+    </header>`;
+
+const EYE = `<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M1.8 12S5.4 5.5 12 5.5 22.2 12 22.2 12 18.6 18.5 12 18.5 1.8 12 1.8 12Z" fill="none" stroke="currentColor" stroke-width="1.7"></path><circle cx="12" cy="12" r="3.1" fill="none" stroke="currentColor" stroke-width="1.7"></circle><line class="eye-slash" x1="3.6" y1="20.4" x2="20.4" y2="3.6" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"></line></svg>`;
+
 function authView(mode = 'login') {
-  app.className = '';
+  app.className = 'card-plain';
+  const isSignup = mode === 'signup';
   app.innerHTML = `
   <div class="view view-auth">
-  <div class="auth">
-    <div class="auth-art">
-      <div class="art-glow"></div>
-      <div class="art-copy art-enter">
-        <div class="art-mark" aria-hidden="true">
-          <svg viewBox="0 0 24 24" fill="none" stroke="#eaf6f1" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M12 6.5C10.4 5.2 8.2 4.6 5.5 4.6c-.9 0-1.7.1-2.5.3v13.4c.8-.2 1.6-.3 2.5-.3 2.7 0 4.9.6 6.5 1.9"/>
-            <path d="M12 6.5c1.6-1.3 3.8-1.9 6.5-1.9.9 0 1.7.1 2.5.3v13.4c-.8-.2-1.6-.3-2.5-.3-2.7 0-4.9.6-6.5 1.9"/>
-            <path d="M12 6.5v13.4"/>
-          </svg>
-        </div>
-        <h1>منصة تاريخي</h1>
-        <div class="art-rule"></div>
-        <p>محاضرات وامتحانات التاريخ في مكان واحد: سبع مواد، امتحانات بتصحّح على السيرفر، وكتب وفيديوهات محفوظة.</p>
+    ${AUTH_SEAL}
+    <div class="body body-auth">
+      <div class="group">
+        <p class="group-label">حسابك</p>
+        <h3 class="group-heading">${isSignup ? 'اعمل حسابك' : 'سجّل دخولك'}</h3>
       </div>
-    </div>
-    <div class="auth-form">
-      <div class="auth-card">
-        <div class="brandline">
-          <img src="/assets/icon-180.png" alt="">
-          <div><b style="font-family:var(--font-head)">منصة تاريخي</b><div class="muted tiny">دخول الطلاب والمدرس</div></div>
+      <div id="auth-error"></div>
+      <form id="auth-form">
+        ${isSignup ? `
+        <div class="field">
+          <label class="field-label" for="name">الاسم</label>
+          <input class="input" id="name" name="name" autocomplete="name" placeholder="حروف عربية - ثلاثي" required>
         </div>
-        <div class="tabs-switch">
-          <button type="button" data-mode="login" class="${mode === 'login' ? 'on' : ''}">دخول</button>
-          <button type="button" data-mode="signup" class="${mode === 'signup' ? 'on' : ''}">حساب جديد</button>
+        <div class="field">
+          <label class="field-label" for="username">اسم المستخدم</label>
+          <input class="input" id="username" name="username" autocomplete="username" placeholder="حروف إنجليزي أو أرقام" required>
         </div>
-        <div id="auth-error"></div>
-        <form id="auth-form">
-          ${mode === 'signup' ? `
-          <div class="field"><label for="name">الاسم بالكامل</label><input id="name" name="name" type="text" autocomplete="name" required></div>
-          <div class="field"><label for="phone">رقم الموبايل (اختياري)</label><input id="phone" name="phone" type="tel" autocomplete="tel"></div>` : ''}
-          <div class="field"><label for="username">اسم المستخدم</label><input id="username" name="username" type="text" autocomplete="username" required placeholder="حروف إنجليزي أو أرقام"></div>
-          <div class="field"><label for="password">كلمة السر</label><input id="password" name="password" type="password" autocomplete="${mode === 'signup' ? 'new-password' : 'current-password'}" required></div>
-          <div class="field" id="totp-field" hidden><label for="totp">كود المصادقة (6 أرقام) أو كود استرجاع</label><input id="totp" name="totp" type="text" inputmode="numeric" autocomplete="one-time-code" placeholder="123456"></div>
-          <button class="btn" style="width:100%" type="submit">${mode === 'signup' ? 'أنشئ الحساب' : 'دخول'}</button>
-        </form>
-        <p class="muted tiny center" style="margin-top:14px">
-          <a href="#/reset">نسيت كلمة السر؟</a>
-        </p>
-      </div>
+        <div class="field">
+          <label class="field-label" for="phone">رقم الموبايل (اختياري)</label>
+          <input class="input" id="phone" name="phone" type="tel" autocomplete="tel" placeholder="01xxxxxxxxx">
+        </div>` : `
+        <div class="field">
+          <label class="field-label" for="username">الاسم</label>
+          <input class="input" id="username" name="username" autocomplete="username" placeholder="اسمك" required>
+        </div>`}
+        <div class="field">
+          <label class="field-label" for="password">الباسورد</label>
+          <div class="pass-wrap">
+            <input class="input" id="password" name="password" type="password" autocomplete="${isSignup ? 'new-password' : 'current-password'}" placeholder="باسورد خاص بيك" required>
+            <button type="button" class="pass-toggle" data-pass-toggle="password" aria-label="إظهار الباسورد">${EYE}</button>
+          </div>
+        </div>
+        <div class="field" id="totp-field" hidden>
+          <label class="field-label" for="totp">كود المصادقة (6 أرقام) أو كود استرجاع</label>
+          <input class="input" id="totp" name="totp" inputmode="numeric" autocomplete="one-time-code" placeholder="123456">
+        </div>
+        <div class="actions">
+          <button class="btn is-primary" type="submit">${isSignup ? 'إنشاء حساب' : 'دخول'}</button>
+          <button class="btn" type="button" data-mode="${isSignup ? 'login' : 'signup'}">${isSignup ? 'عندي حساب بالفعل' : 'حساب جديد'}</button>
+        </div>
+        ${isSignup ? '' : '<button type="button" class="linkbtn" data-go="reset">نسيت كلمة السر؟</button>'}
+      </form>
     </div>
-  </div>
   </div>`;
 
   syncShell('auth');
   wireShell();
-  app.querySelectorAll('[data-mode]').forEach((b) => {
-    b.onclick = () => authView(b.dataset.mode);
-  });
+  app.querySelectorAll('[data-mode]').forEach((b) => { b.onclick = () => authView(b.dataset.mode); });
+  const goReset = app.querySelector('[data-go="reset"]');
+  if (goReset) goReset.onclick = () => nav('#/reset');
+  wirePassToggle();
   const form = document.getElementById('auth-form');
   form.onsubmit = async (e) => {
     e.preventDefault();
     const fd = new FormData(form);
     const body = { username: fd.get('username'), password: fd.get('password') };
     const otp = String(fd.get('totp') || '').trim();
-    if (otp) {
-      if (/^\d{6}$/.test(otp)) body.totp = otp; else body.recovery = otp;
-    }
-    if (mode === 'signup') {
-      body.name = fd.get('name');
-      body.phone = fd.get('phone') || undefined;
-    }
+    if (otp) { if (/^\d{6}$/.test(otp)) body.totp = otp; else body.recovery = otp; }
+    if (isSignup) { body.name = fd.get('name'); body.phone = fd.get('phone') || undefined; }
     const btn = form.querySelector('button[type=submit]');
     btn.disabled = true;
     try {
-      const data = await api('POST', mode === 'signup' ? '/api/auth/signup' : '/api/auth/login', body);
+      const data = await api('POST', isSignup ? '/api/auth/signup' : '/api/auth/login', body);
       state.user = data.user;
       nav('#/');
     } catch (err) {
@@ -289,29 +295,60 @@ function authView(mode = 'login') {
   };
 }
 
+// زرار إظهار/إخفاء الباسورد زي القديم
+function wirePassToggle() {
+  document.querySelectorAll('[data-pass-toggle]').forEach((b) => {
+    b.onclick = () => {
+      const input = document.getElementById(b.dataset.passToggle);
+      if (!input) return;
+      const show = input.type === 'password';
+      input.type = show ? 'text' : 'password';
+      b.classList.toggle('is-on', show);
+      b.setAttribute('aria-label', show ? 'إخفاء الباسورد' : 'إظهار الباسورد');
+    };
+  });
+}
+
 function resetView() {
-  app.className = '';
+  app.className = 'card-plain';
   app.innerHTML = `
   <div class="view view-auth">
-  <div class="auth">
-    <div class="auth-art"><div class="art-copy"><h1>كلمة سر جديدة</h1><p>المدرس بيديك كود، والكود بيشتغل مرة واحدة وبيقفل كل الجلسات القديمة.</p></div></div>
-    <div class="auth-form">
-      <div class="auth-card">
-        <h2 style="margin-bottom:14px">استعادة الحساب</h2>
-        <div id="reset-error"></div>
-        <form id="reset-form">
-          <div class="field"><label for="username">اسم المستخدم</label><input id="username" name="username" required></div>
-          <div class="field"><label for="code">الكود من المدرس</label><input id="code" name="code" required placeholder="مثال: A1B2C3D4"></div>
-          <div class="field"><label for="password">كلمة السر الجديدة</label><input id="password" name="password" type="password" required></div>
-          <button class="btn" style="width:100%" type="submit">غيّر كلمة السر</button>
-        </form>
-        <p class="muted tiny center" style="margin-top:14px"><a href="#/auth">رجوع للدخول</a></p>
+    ${AUTH_SEAL}
+    <div class="body body-auth">
+      <div class="group">
+        <p class="group-label">حسابك</p>
+        <h3 class="group-heading">نسيت كلمة السر</h3>
       </div>
+      <p class="hint">المدرس بيديك كود، والكود بيشتغل مرة واحدة وبيقفل كل الجلسات القديمة.</p>
+      <div id="reset-error"></div>
+      <form id="reset-form">
+        <div class="field">
+          <label class="field-label" for="username">الاسم أو اسم المستخدم</label>
+          <input class="input" id="username" name="username" placeholder="اسمك" required>
+        </div>
+        <div class="field">
+          <label class="field-label" for="code">الكود من المدرس</label>
+          <input class="input" id="code" name="code" placeholder="مثال: A1B2C3D4" required>
+        </div>
+        <div class="field">
+          <label class="field-label" for="password">الباسورد الجديد</label>
+          <div class="pass-wrap">
+            <input class="input" id="password" name="password" type="password" placeholder="باسورد خاص بيك" required>
+            <button type="button" class="pass-toggle" data-pass-toggle="password" aria-label="إظهار الباسورد">${EYE}</button>
+          </div>
+        </div>
+        <div class="actions">
+          <button class="btn is-primary" type="submit">غيّر كلمة السر</button>
+          <button class="btn" type="button" data-go="login">رجوع لتسجيل الدخول</button>
+        </div>
+      </form>
     </div>
-  </div>
   </div>`;
   syncShell('auth');
   wireShell();
+  wirePassToggle();
+  const back = app.querySelector('[data-go="login"]');
+  if (back) back.onclick = () => nav('#/auth');
   const form = document.getElementById('reset-form');
   form.onsubmit = async (e) => {
     e.preventDefault();
