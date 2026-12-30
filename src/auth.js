@@ -65,6 +65,52 @@ export async function createSession(env, userId, req) {
   return { token, csrf, cookies, expiresAt: expires.toISOString() };
 }
 
+export const ADMIN_CODE_HOURS = 12;
+
+export async function ensureAdminCodeTables(env) {
+  await env.db.exec(`CREATE TABLE IF NOT EXISTS app_settings (key TEXT PRIMARY KEY, value TEXT NOT NULL)`);
+  await env.db.exec(`CREATE TABLE IF NOT EXISTS admin_code_sessions (
+    token_hash TEXT PRIMARY KEY,
+    user_id TEXT NOT NULL,
+    created_at TEXT NOT NULL,
+    expires_at TEXT NOT NULL,
+    revoked_at TEXT,
+    ip TEXT,
+    user_agent TEXT
+  )`);
+}
+
+export async function getSetting(env, key) {
+  const row = await env.db.get('SELECT value FROM app_settings WHERE key = ?', [key]).catch(() => null);
+  return row ? row.value : null;
+}
+
+export async function createAdminCodeSession(env, userId, req) {
+  await ensureAdminCodeTables(env);
+  const token = randomToken(32);
+  const tokenHash = await sha256Hex(token);
+  const now = new Date();
+  const expires = new Date(now.getTime() + ADMIN_CODE_HOURS * 3600000);
+  await env.db.run(
+    'INSERT INTO admin_code_sessions (token_hash, user_id, created_at, expires_at, ip, user_agent) VALUES (?,?,?,?,?,?)',
+    [tokenHash, userId, now.toISOString(), expires.toISOString(), clientIp(req), String(req.headers.get('user-agent') || '').slice(0, 200)],
+  );
+  const csrf = randomToken(24);
+  const secure = (await import('./util.js')).isHttps(req);
+  const cookies = [
+    setCookie(SESSION_COOKIE, token, { maxAge: ADMIN_CODE_HOURS * 3600, httpOnly: true, secure, sameSite: 'Lax' }),
+    setCookie(CSRF_COOKIE, csrf, { maxAge: ADMIN_CODE_HOURS * 3600, httpOnly: false, secure, sameSite: 'Lax' }),
+  ];
+  return { token, csrf, cookies, expiresAt: expires.toISOString() };
+}
+
+export async function revokeAdminCodeSessions(env, userId) {
+  await env.db.run(
+    "UPDATE admin_code_sessions SET revoked_at = ? WHERE user_id = ? AND revoked_at IS NULL",
+    [nowISO(), userId],
+  ).catch(() => {});
+}
+
 export async function currentSession(env, req) {
   const cookies = parseCookies(req);
   const token = cookies[SESSION_COOKIE];
@@ -76,7 +122,24 @@ export async function currentSession(env, req) {
       WHERE s.token_hash = ?`,
     [tokenHash],
   );
-  if (!row) return null;
+  if (!row) {
+    // جلسة داخلت بكود المسؤول: صلاحيتها لوحة الإدارة بس
+    const acs = await env.db.get(
+      `SELECT a.token_hash, a.expires_at, a.revoked_at, u.id AS user_id, u.name, u.username, u.role, u.status, u.avatar
+         FROM admin_code_sessions a JOIN users u ON u.id = a.user_id
+        WHERE a.token_hash = ?`,
+      [tokenHash],
+    ).catch(() => null);
+    if (!acs || acs.revoked_at) return null;
+    if (new Date(acs.expires_at).getTime() < Date.now()) return null;
+    if (acs.status !== 'active') return null;
+    return {
+      tokenHash,
+      scope: 'admin',
+      user: { id: acs.user_id, name: acs.name, username: acs.username, role: acs.role, avatar: acs.avatar || null },
+      csrf: cookies[CSRF_COOKIE] || '',
+    };
+  }
   if (row.revoked_at) return null;
   if (new Date(row.expires_at).getTime() < Date.now()) return null;
   if (row.status !== 'active') return null;
