@@ -260,6 +260,7 @@ function authView(mode = 'login') {
           <button class="btn" type="button" data-mode="${isSignup ? 'login' : 'signup'}">${isSignup ? 'عندي حساب بالفعل' : 'حساب جديد'}</button>
         </div>
         ${isSignup ? '' : '<button type="button" class="linkbtn" data-go="reset">نسيت كلمة السر؟</button>'}
+        ${isSignup ? '' : '<button type="button" class="linkbtn" data-go="admin-code">دخول كمسؤول</button>'}
       </form>
     </div>
   </div>`;
@@ -269,6 +270,8 @@ function authView(mode = 'login') {
   app.querySelectorAll('[data-mode]').forEach((b) => { b.onclick = () => authView(b.dataset.mode); });
   const goReset = app.querySelector('[data-go="reset"]');
   if (goReset) goReset.onclick = () => nav('#/reset');
+  const goAdmin = app.querySelector('[data-go="admin-code"]');
+  if (goAdmin) goAdmin.onclick = () => nav('#/admin-code');
   wirePassToggle();
   const form = document.getElementById('auth-form');
   form.onsubmit = async (e) => {
@@ -352,6 +355,51 @@ function resetView() {
       document.getElementById('reset-error').innerHTML = `<div class="error-box">${esc(err.message)}</div>`;
     }
     btn.disabled = false;
+  };
+}
+
+// دخول كمسؤول بكود: بيفتح لوحة الإدارة بس
+function adminCodeView() {
+  app.className = 'card-plain';
+  app.innerHTML = `
+  <div class="view view-auth">
+    ${AUTH_SEAL}
+    <div class="body body-auth">
+      <div class="group">
+        <p class="group-label">لوحة الإدارة</p>
+        <h3 class="group-heading">دخول كمسؤول</h3>
+      </div>
+      <div class="field">
+        <label class="field-label" for="admin-code">الكود</label>
+        <input class="input" id="admin-code" inputmode="numeric" autocomplete="off" placeholder="الكود">
+      </div>
+      <div id="admin-code-error"></div>
+      <form id="admin-code-form">
+        <div class="actions">
+          <button class="btn is-primary" type="submit">دخول</button>
+          <button class="btn" type="button" data-go="login">رجوع لتسجيل الدخول</button>
+        </div>
+      </form>
+    </div>
+  </div>`;
+  syncShell('auth');
+  wireShell();
+  const back = app.querySelector('[data-go="login"]');
+  if (back) back.onclick = () => nav('#/auth');
+  const form = document.getElementById('admin-code-form');
+  form.onsubmit = async (e) => {
+    e.preventDefault();
+    const btn = form.querySelector('button[type=submit]');
+    btn.disabled = true;
+    try {
+      const r = await api('POST', '/api/auth/admin-code', { code: document.getElementById('admin-code').value.trim() });
+      state.user = { id: 'owner', name: 'مسؤول', role: 'owner' };
+      try { localStorage.setItem('tk_csrf', r.csrf || ''); } catch {}
+      nav('#/admin');
+    } catch (err) {
+      document.getElementById('admin-code-error').innerHTML = `<div class="error-box">${esc(err.message)}</div>`;
+      btn.disabled = false;
+    }
   };
 }
 
@@ -1079,6 +1127,7 @@ const routes = [
   [/^#\/auth$/, () => authView('login')],
   [/^#\/reset$/, () => resetView()],
     [/^#\/reset-code$/, () => resetCodeView()],
+    [/^#\/admin-code$/, () => adminCodeView()],
   [/^#\/subject\/([^/]+)$/, (m) => subjectView(dec(m[1]))],
   [/^#\/exam\/([^/]+)$/, (m) => examView(dec(m[1]))],
   [/^#\/attempt\/([^/]+)$/, (m) => resultView(dec(m[1]))],
@@ -1092,7 +1141,7 @@ const routes = [
 async function route() {
   clearInterval(examTimer);
   const hash = location.hash || '#/';
-  if (!state.user && hash !== '#/auth' && hash !== '#/reset' && hash !== '#/reset-code' && hash !== '#/') {
+  if (!state.user && hash !== '#/auth' && hash !== '#/reset' && hash !== '#/reset-code' && hash !== '#/admin-code' && hash !== '#/') {
     return authView('login');
   }
   for (const [re, fn] of routes) {
