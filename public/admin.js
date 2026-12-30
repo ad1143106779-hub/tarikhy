@@ -8,6 +8,7 @@ window.adminView = async function adminView(paint, api, state, toast, esc) {
     const items = [
       ['overview', 'نظرة عامة'], ['students', 'الطلاب'], ['results', 'النتايج'],
       ['content', 'المحتوى'], ['media', 'المكتبة'], ['audit', 'السجل'], ['security', 'الأمان'],
+      ['requests', 'طلبات كلمة السر'],
     ];
     return `<div class="tabbar">${items.map(([k, l]) => `<button data-tab="${k}" class="${tab === k ? 'on' : ''}">${l}</button>`).join('')}</div>`;
   }
@@ -23,6 +24,7 @@ window.adminView = async function adminView(paint, api, state, toast, esc) {
       else if (tab === 'media') body = await media();
       else if (tab === 'audit') body = await audit();
       else if (tab === 'security') body = await security();
+      else if (tab === 'requests') body = await requests();
     } catch (err) {
       body = `<div class="card"><div class="error-box">${esc(err.message)}</div></div>`;
     }
@@ -179,6 +181,31 @@ window.adminView = async function adminView(paint, api, state, toast, esc) {
       </table></div>`;
   }
 
+  async function requests() {
+    const { requests } = await api('GET', '/api/admin/reset-requests');
+    if (!requests.length) return '<div class="card"><h2>طلبات كلمة السر</h2><p class="muted" style="margin-top:8px">مفيش طلبات مفتوحة دلوقتي.</p></div>';
+    return `
+      <div class="card">
+        <h2>طلبات كلمة السر</h2>
+        <p class="muted tiny" style="margin-top:6px">كل طالب بعت طلب من شاشة «نسيت كلمة السر». اكتب له باسورد جديد هنا وهو يقدر يدخل بيه على طول.</p>
+        <div class="stack" style="margin-top:12px">
+          ${requests.map((r) => `
+            <div class="row" style="align-items:flex-end;gap:10px;flex-wrap:wrap">
+              <div style="min-width:140px">
+                <b>${esc(r.user_name || r.name)}</b>
+                <div class="muted tiny">${r.username ? esc(r.username) : 'مفيش حساب مطابق'} · ${new Date(r.created_at).toLocaleString('ar-EG')}</div>
+              </div>
+              <span class="spacer"></span>
+              <div class="field" style="margin:0;min-width:170px">
+                <label>باسورد جديد</label>
+                <input type="password" data-pw-for="${r.id}" autocomplete="new-password">
+              </div>
+              <button class="btn sm" data-set-pw="${r.id}">حط الباسورد</button>
+            </div>`).join('')}
+        </div>
+      </div>`;
+  }
+
   async function audit() {
     const { audit } = await api('GET', '/api/admin/audit?limit=300');
     return `<div class="table-wrap"><table>
@@ -220,6 +247,19 @@ window.adminView = async function adminView(paint, api, state, toast, esc) {
   }
 
   function wire() {
+    document.querySelectorAll('[data-set-pw]').forEach((b) => {
+      b.onclick = async () => {
+        const id = b.dataset.setPw;
+        const input = document.querySelector(`[data-pw-for="${id}"]`);
+        const password = input ? input.value : '';
+        if (!password || password.length < 6) { toast('اكتب باسورد ٦ حروف على الأقل', true); return; }
+        try {
+          const r = await api('POST', `/api/admin/reset-requests/${id}/password`, { password });
+          toast(`اتحط باسورد جديد لـ ${r.name}`);
+          render();
+        } catch (err) { toast(err.message, true); }
+      };
+    });
     const totpStart = document.getElementById('totp-start');
     if (totpStart) totpStart.onclick = async () => {
       try {
