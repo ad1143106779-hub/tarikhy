@@ -890,7 +890,7 @@ async function accountView() {
         <h3 class="set-t">الاتجاه البصري</h3>
         <p class="muted tiny">كل اتجاه له شخصيته الكاملة؛ بيتحفظ على الجهاز.</p>
         <div class="dir-row">
-          ${[['a', 'A · ورق أخضر'], ['b', 'B · نيلي عميق'], ['c', 'C · ضوء نهاري']].map(([k, label]) => `
+          ${[['classic', 'المنصة القديمة (الأصل)'], ['a', 'A · ورق أخضر'], ['b', 'B · نيلي عميق'], ['c', 'C · ضوء نهاري']].map(([k, label]) => `
             <button type="button" class="dir-opt${(document.documentElement.dataset.dir || 'a') === k ? ' is-on' : ''}" data-dir-pick="${k}">${label}</button>`).join('')}
         </div>
       </section>
@@ -914,7 +914,7 @@ async function accountView() {
   app.querySelectorAll('[data-dir-pick]').forEach((btn) => {
     btn.onclick = () => {
       const k = btn.dataset.dirPick;
-      document.documentElement.dataset.dir = k;
+      document.documentElement.dataset.dir = k === 'classic' ? 'classic' : k;
       try { localStorage.setItem('dir', k); } catch {}
       app.querySelectorAll('[data-dir-pick]').forEach((b2) => b2.classList.toggle('is-on', b2 === btn));
       toast('تم تغيير الاتجاه');
