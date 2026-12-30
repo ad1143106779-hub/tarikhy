@@ -1,0 +1,11 @@
+import fs from 'node:fs';
+const url = fs.readFileSync('.env.local','utf8').match(/DATABASE_URL=(.+)/)[1].trim().replace(/^["']|["']$/g,'');
+const { default: pg } = await import('pg');
+const DEAD = ['bk_4_west_ch1.mp4','bk_5_west_ch2.mp4','bk_6_west_ch3.mp4','bk_8_west_ch4.mp4','bk_9_west_ch5.mp4','bk_10_west_ch6.mp4','bk_7_asia_ch6.mp4'];
+const c = new pg.Client({ connectionString: url, ssl: { rejectUnauthorized: false } });
+await c.connect();
+await c.query('ALTER TABLE media ADD COLUMN IF NOT EXISTS available INTEGER NOT NULL DEFAULT 1');
+const r = await c.query('UPDATE media SET available = 0 WHERE id = ANY($1)', [DEAD]);
+const chk = await c.query('SELECT id, available FROM media WHERE id = ANY($1) ORDER BY id', [DEAD]);
+console.log('updated:', r.rowCount, 'rows:', chk.rows.map(x=>x.id+':'+x.available).join(', '));
+await c.end();
