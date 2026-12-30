@@ -114,6 +114,7 @@ CREATE TABLE IF NOT EXISTS media (
   bytes INTEGER NOT NULL DEFAULT 0,
   mime TEXT NOT NULL DEFAULT 'application/octet-stream',
   subject_id TEXT REFERENCES subjects(id) ON DELETE SET NULL,
+  available INTEGER NOT NULL DEFAULT 1,
   is_hidden INTEGER NOT NULL DEFAULT 0,
   sort_order INTEGER NOT NULL DEFAULT 0,
   created_at TEXT NOT NULL
