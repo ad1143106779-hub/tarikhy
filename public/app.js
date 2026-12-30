@@ -46,6 +46,12 @@ const AR_DIGITS = ['٠', '١', '٢', '٣', '٤', '٥', '٦', '٧', '٨', '٩'];
 const ar = (n) => String(n == null ? 0 : n).replace(/[0-9]/g, (d) => AR_DIGITS[Number(d)]);
 // نفس صيغة العدد في المنصة القديمة
 const qWord = (n) => `${ar(n)} ${n >= 3 && n <= 10 ? 'أسئلة' : 'سؤالًا'}`;
+// حجم الملف بصيغة القديم: ١٠ ميجا / ٨.٣ ميجا
+const mbLabel = (bytes) => {
+  const mb = bytes / (1024 * 1024);
+  const txt = mb >= 10 ? String(Math.round(mb)) : (Math.round(mb * 10) / 10).toString();
+  return `${ar(txt)} ميجا`;
+};
 
 // رسم كل مادة: نفس خطوط المنصة القديمة، مرسومة بالكود ومفيش أي طلب خارجي
 const SUBJECT_MOTIFS = {
@@ -624,27 +630,30 @@ async function subjectView(id) {
       })()
       : '<p class="hint">لسه مفيش امتحانات في المادة دي.</p>';
   } else if (subjSeg === 'sh') {
-    body = videos.length ? `<div class="vlist">${videos.map((m, i) => `
-      <article class="vcard${m.available === 0 ? ' is-off' : ''}" data-vid="${esc(m.id)}">
-        <div class="vhead">
-          <span class="vt"><span class="vn">${ar(i + 1)}</span>${esc(m.title)}</span>
+    body = videos.length ? `<div class="videos">${videos.map((m, i) => `
+      <div class="video-card${m.available === 0 ? ' is-off' : ''}">
+        <div class="video-head">
+          <span class="video-num">${ar(i + 1)}</span>
+          <span class="video-body">
+            <span class="video-title">${esc(m.title)}</span>
+            <span class="video-meta">${esc(m.meta || '')}</span>
+          </span>
         </div>
-        ${m.available === 0 ? `<div class="vbody voff">
-          <span class="voff-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 7v6"/><path d="M12 17h.01"/><circle cx="12" cy="12" r="8.6"/></svg></span>
-          <span class="voff-t">الملف مش متاح حاليًا</span>
-          <span class="voff-s">هنرجّعه في أقرب وقت</span>
-        </div>` : `<div class="vbody">
-          <button type="button" class="vplay" data-play="${esc(m.id)}">
-            <span class="vplay-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M10 8.4 16 12l-6 3.6z"/></svg></span>
-            <span>دوس للتشغيل</span>
-          </button>
-        </div>`}
-        <div class="vfoot">
-          ${m.available === 0 ? '' : `<a class="linkbtn" data-dl="${esc(m.id)}" href="#" target="_blank" rel="noopener" hidden>تحميل الفيديو</a>`}
-        </div>
-      </article>`).join('')}</div>` : '<p class="hint">لسه مفيش فيديوهات في المادة دي.</p>';
+        ${m.available === 0
+          ? '<p class="hint">الملف مش متاح حاليًا</p>'
+          : `<div class="vp-wrap">
+              <video class="video-player" controls preload="metadata" playsinline webkit-playsinline data-src="${esc(m.id)}"></video>
+              <button type="button" class="vp-hint" data-play="${esc(m.id)}">دوس للتشغيل${m.bytes ? ' · ' + mbLabel(m.bytes) : ''}</button>
+            </div>
+            <a class="video-dl" href="#" data-dl="${esc(m.id)}" hidden>تنزيل الفيديو</a>`}
+      </div>`).join('')}</div>` : '<p class="hint">لسه مفيش فديوهات للمادة دي.</p>';
   } else {
-    body = books.length ? `<div class="stack">${books.map(mediaRow).join('')}</div>` : '<p class="hint">لسه مفيش كتب في المادة دي.</p>';
+    body = books.length ? `<div class="books">${books.map((m) => `
+      <a class="book" href="#" data-book="${esc(m.id)}">
+        <span class="book-name">${esc(m.title)}</span>
+        <span class="book-meta">${esc(m.meta || '')}</span>
+        <span class="book-dl">تحميل</span>
+      </a>`).join('')}</div>` : '<p class="hint">لسه مفيش كتب للمادة دي.</p>';
   }
 
   paint('home', `
@@ -666,36 +675,50 @@ async function subjectView(id) {
   app.querySelectorAll('[data-seg]').forEach((b) => { b.onclick = () => { subjSeg = b.dataset.seg; subjectView(id); }; });
   app.querySelectorAll('[data-exam]').forEach((b) => { b.onclick = () => nav(`#/exam/${b.dataset.exam}`); });
   wireMedia();
+  const getLink = async (mediaId) => {
+    try {
+      return await api('POST', '/api/media/link', { media_id: mediaId });
+    } catch (e1) {
+      if (e1.status === 403) {
+        await api('POST', '/api/enroll', { subject_id: subject.id });
+        return await api('POST', '/api/media/link', { media_id: mediaId });
+      }
+      throw e1;
+    }
+  };
+
   app.querySelectorAll('[data-play]').forEach((btn) => {
     btn.onclick = async () => {
       const id = btn.dataset.play;
-      const card = btn.closest('[data-vid]');
+      const card = btn.closest('.video-card');
+      const video = card ? card.querySelector('video.video-player') : null;
+      const dl = card ? card.querySelector('[data-dl]') : null;
       btn.disabled = true;
-      btn.querySelector('span:last-child').textContent = 'بنجهز الفيديو…';
+      btn.textContent = 'بنجهز الفيديو…';
       try {
-        let link;
-        try {
-          link = await api('POST', '/api/media/link', { media_id: id });
-        } catch (e1) {
-          if (e1.status === 403) {
-            btn.querySelector('span:last-child').textContent = 'بنشترك في المادة…';
-            await api('POST', '/api/enroll', { subject_id: subject.id });
-            link = await api('POST', '/api/media/link', { media_id: id });
-          } else { throw e1; }
-        }
-        const holder = card.querySelector('.vbody');
-        holder.innerHTML = `<video class="player" controls autoplay playsinline src="${esc(link.url)}"></video>`;
-        const hint = document.querySelector('.enroll-hint');
-        if (hint) hint.remove();
-        const dl = card.querySelector('[data-dl]');
+        const link = await getLink(id);
+        if (video) { video.src = link.url; video.play().catch(() => {}); }
+        btn.hidden = true;
         if (dl) { dl.href = link.url; dl.hidden = false; }
       } catch (err) {
         btn.disabled = false;
-        btn.querySelector('span:last-child').textContent = 'دوس للتشغيل';
+        btn.textContent = 'دوس للتشغيل';
         toast(err.message, true);
       }
     };
   });
+
+  // كتب المادة: لينك موقّع عند الضغط
+  app.querySelectorAll('[data-book]').forEach((a) => {
+    a.onclick = async (e) => {
+      e.preventDefault();
+      try {
+        const link = await getLink(a.dataset.book);
+        window.open(link.url, '_blank', 'noopener');
+      } catch (err) { toast(err.message, true); }
+    };
+  });
+
   if (!enrolled) {
     const btn = document.getElementById('enroll');
     if (btn) btn.onclick = async () => {
