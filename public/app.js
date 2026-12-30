@@ -319,7 +319,6 @@ function resetView() {
         <p class="group-label">حسابك</p>
         <h3 class="group-heading">نسيت كلمة السر</h3>
       </div>
-      <p class="hint">المدرس بيديك كود، والكود بيشتغل مرة واحدة وبيقفل كل الجلسات القديمة.</p>
       <div id="reset-error"></div>
       <form id="reset-form">
         <div class="field">
