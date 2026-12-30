@@ -634,7 +634,7 @@ async function myResults(ctx) {
 
 async function library(ctx) {
   const rows = await ctx.env.db.all(
-    `SELECT m.id, m.title, m.kind, m.subject_id, m.bytes, s.title AS subject_title,
+    `SELECT m.id, m.title, m.kind, m.subject_id, m.bytes, m.meta, s.title AS subject_title,
             COALESCE(m.available, 1) AS available
        FROM media m LEFT JOIN subjects s ON s.id = m.subject_id
       WHERE m.is_hidden = 0 ORDER BY s.sort_order, m.sort_order, m.title`,
