@@ -110,6 +110,41 @@ export async function handleAdmin(ctx) {
   }
 
   // ---- students
+  // ---- طلبات استعادة كلمة السر ----
+  if (path === '/api/admin/reset-requests' && method === 'GET') {
+    await env.db.exec(`CREATE TABLE IF NOT EXISTS reset_requests (
+      id INTEGER PRIMARY KEY AUTOINCREMENT, user_id INTEGER, name TEXT NOT NULL,
+      username TEXT, status TEXT NOT NULL DEFAULT 'pending', created_at TEXT NOT NULL, handled_at TEXT)`);
+    const rows = await env.db.all(
+      `SELECT r.id, r.name, r.username, r.created_at, r.user_id, u.name AS user_name
+         FROM reset_requests r LEFT JOIN users u ON u.id=r.user_id
+        WHERE r.status='pending' ORDER BY r.id DESC LIMIT 100`,
+    );
+    return U.json({ requests: rows });
+  }
+
+  if ((m = path.match(/^\/api\/admin\/reset-requests\/(\d+)\/password$/)) && method === 'POST') {
+    const body = await U.readJson(ctx.req);
+    const reqRow = await env.db.get('SELECT * FROM reset_requests WHERE id=?', [Number(m[1])]);
+    if (!reqRow) throw bad('الطلب مش موجود');
+    let user = reqRow.user_id ? await env.db.get('SELECT * FROM users WHERE id=?', [reqRow.user_id]) : null;
+    if (!user && reqRow.username) user = await env.db.get('SELECT * FROM users WHERE lower(username)=lower(?)', [reqRow.username]);
+    if (!user) {
+      const same = await env.db.all("SELECT * FROM users WHERE lower(name)=lower(?) AND role='student'", [reqRow.name]);
+      if (same.length > 1) throw bad('فيه أكتر من حساب بالاسم ده، اكتب الباسورد من صفحة الطلاب باسم المستخدم');
+      user = same[0] || null;
+    }
+    if (!user) throw bad('مفيش حساب بالاسم ده، اكتب الاسم زي ما هو مسجل');
+    const pwProblem = A.passwordProblem(body.password);
+    if (pwProblem) throw bad(pwProblem);
+    const hash = await A.hashPassword(body.password);
+    await env.db.run("UPDATE users SET password_hash=?, must_reset=0, password_changed_at=? WHERE id=?", [hash, U.nowISO(), user.id]);
+    await A.revokeAllForUser(env, user.id);
+    await env.db.run("UPDATE reset_requests SET status='done', handled_at=? WHERE id=?", [U.nowISO(), reqRow.id]);
+    await audit(ctx, 'reset_request_handled', 'user', user.id, { request: reqRow.id });
+    return U.json({ ok: true, name: user.name, username: user.username });
+  }
+
   if (path === '/api/admin/students' && method === 'GET') {
     const rows = await env.db.all(
       `SELECT u.id, u.name, u.username, u.phone, u.status, u.created_at, u.last_login_at,
