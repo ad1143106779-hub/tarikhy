@@ -24,7 +24,7 @@ export async function handle(req, env) {
   // sense that they also require the double-submit pair once a cookie exists.
   if (method !== 'GET' && method !== 'HEAD') {
     const ok = await A.csrfValid(env, req, session);
-    const csrfExempt = path === '/api/auth/login' || path === '/api/auth/signup' || path === '/api/auth/reset' || path === '/api/setup';
+    const csrfExempt = path === '/api/auth/login' || path === '/api/auth/signup' || path === '/api/auth/reset' || path === '/api/auth/request-reset' || path === '/api/setup';
     if (!ok && !csrfExempt) {
       return U.fail(403, 'csrf', 'الطلب مرفوض: رمز الحماية غير صحيح');
     }
@@ -38,6 +38,7 @@ export async function handle(req, env) {
     if (path === '/api/auth/signup' && method === 'POST') return await signup(ctx);
     if (path === '/api/auth/login' && method === 'POST') return await login(ctx);
     if (path === '/api/auth/reset' && method === 'POST') return await resetWithCode(ctx);
+    if (path === '/api/auth/request-reset' && method === 'POST') return await requestReset(ctx);
     if (path === '/api/setup' && method === 'POST') return await setupOwner(ctx);
     if (path === '/api/public/info' && method === 'GET') return await publicInfo(ctx);
     if (path === '/api/alerts' && method === 'GET') return await alertsFeed(ctx);
@@ -236,6 +237,40 @@ async function changePassword(ctx) {
   await audit(ctx, 'password_change', 'user', user.id, {});
   const s = await A.createSession(ctx.env, user.id, ctx.req);
   return withCookies({ ok: true, csrf: s.csrf }, s.cookies);
+}
+
+// طلب استعادة كلمة السر زي المنصة القديمة: الطالب بيكتب اسمه والطلب بيوصل للمدرس
+let resetReqTableReady = false;
+async function ensureResetRequests(env) {
+  if (resetReqTableReady) return;
+  await env.db.exec(`CREATE TABLE IF NOT EXISTS reset_requests (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    user_id INTEGER,
+    name TEXT NOT NULL,
+    username TEXT,
+    status TEXT NOT NULL DEFAULT 'pending',
+    created_at TEXT NOT NULL,
+    handled_at TEXT
+  )`);
+  resetReqTableReady = true;
+}
+
+async function requestReset(ctx) {
+  const { env, req } = ctx;
+  const body = await U.readJson(req);
+  const typed = U.str(body.name, 80).trim();
+  if (typed.length < 3) throw bad('اكتب اسمك زي ما سجلت بيه');
+  await throttleCheck(env, `reqreset:${U.clientIp(req)}`, 6, 60);
+  await ensureResetRequests(env);
+  const byUser = await env.db.get('SELECT id, name, username FROM users WHERE lower(username)=lower(?)', [typed]);
+  const byName = byUser ? null : await env.db.all('SELECT id, name, username FROM users WHERE lower(name)=lower(?)', [typed]);
+  const user = byUser || (byName && byName.length === 1 ? byName[0] : null);
+  await env.db.run(
+    'INSERT INTO reset_requests (user_id, name, username, status, created_at) VALUES (?,?,?,?,?)',
+    [user ? user.id : null, typed, user ? user.username : null, 'pending', U.nowISO()],
+  );
+  await audit({ ...ctx, session: { user: { id: user ? user.id : null, name: typed } } }, 'reset_request', 'user', user ? user.id : null, { typed });
+  return U.json({ ok: true });
 }
 
 async function resetWithCode(ctx) {
