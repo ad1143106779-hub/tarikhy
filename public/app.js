@@ -100,18 +100,6 @@ function syncShell(active) {
     const el = document.getElementById(id);
     if (el) { if (av) { el.src = av; el.hidden = false; } else { el.hidden = true; el.removeAttribute('src'); } }
   });
-  const topBtn = document.getElementById('top-av-btn');
-  const topAv = document.getElementById('top-av');
-  const topIni = document.getElementById('top-av-i');
-  if (topBtn && topAv && topIni) {
-    if (state.user) {
-      const initial = String(state.user.name || '؟').trim().slice(0, 1) || '؟';
-      topBtn.hidden = false;
-      topBtn.onclick = () => nav('#/account');
-      if (av) { topAv.src = av; topAv.hidden = false; topIni.hidden = true; }
-      else { topAv.hidden = true; topAv.removeAttribute('src'); topIni.hidden = false; topIni.textContent = initial; }
-    } else { topBtn.hidden = true; }
-  }
 }
 
 function wireShell() {
