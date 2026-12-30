@@ -1,0 +1,83 @@
+/* توهج وزخرفة على كل الكروت — نفس لغة المنصة القديمة (نعناعي هادي على أسود خفيف) */
+:root {
+  --glow-a: rgba(126, 201, 178, 0.30);
+  --glow-b: rgba(126, 201, 178, 0.10);
+  --glow-ring: rgba(126, 201, 178, 0.16);
+  --glow-edge: rgba(246, 239, 231, 0.06);
+}
+:root[data-theme="light"] {
+  --glow-a: rgba(47, 158, 107, 0.22);
+  --glow-b: rgba(47, 158, 107, 0.07);
+  --glow-ring: rgba(47, 158, 107, 0.20);
+  --glow-edge: rgba(31, 24, 21, 0.06);
+}
+
+/* هالة خلفية عامة */
+body::after {
+  content: "";
+  position: fixed;
+  inset: -10% -10% auto -10%;
+  height: 62vh;
+  pointer-events: none;
+  z-index: 0;
+  background:
+    radial-gradient(46% 60% at 50% 0%, var(--glow-b) 0%, transparent 72%),
+    radial-gradient(30% 46% at 84% 12%, var(--glow-b) 0%, transparent 76%);
+}
+
+/* الكروت: حد نعناعي رفيع + توهج خارجي + لمعة داخلية */
+.card, .row, .exam-card, .mcard, .notif, .sheet, .panel, .box, .tile, .dev-card {
+  position: relative;
+  border: 1px solid var(--glow-ring);
+  box-shadow:
+    0 0 0 1px rgba(0, 0, 0, 0.25) inset,
+    0 18px 44px -30px rgba(0, 0, 0, 0.95),
+    0 0 26px -12px var(--glow-a);
+  transition: box-shadow 240ms cubic-bezier(0.32, 0.72, 0, 1),
+              transform 240ms cubic-bezier(0.32, 0.72, 0, 1),
+              border-color 240ms ease;
+}
+.card:hover, .row:hover, .exam-card:hover, .mcard:hover, .tile:hover {
+  box-shadow:
+    0 0 0 1px rgba(0, 0, 0, 0.25) inset,
+    0 22px 50px -30px rgba(0, 0, 0, 0.95),
+    0 0 34px -8px var(--glow-a);
+  border-color: rgba(126, 201, 178, 0.32);
+  transform: translateY(-1px);
+}
+
+/* الزخرفة: شريط معيّنات نعناعي على حرف الكارت */
+.card::before, .row::before, .exam-card::before, .mcard::before, .notif::before, .tile::before {
+  content: "";
+  position: absolute;
+  inset-inline-start: 10px;
+  top: -1px;
+  width: 68px;
+  height: 7px;
+  pointer-events: none;
+  opacity: 0.75;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 10' fill='none' stroke='%237ec9b2' stroke-opacity='0.55' stroke-width='1.7' stroke-linejoin='round'%3E%3Cpath d='M5.5 1.2 10.5 5 5.5 8.8 .5 5z'/%3E%3Cpath d='M14.5 1.2 19.5 5 14.5 8.8 9.5 5z'/%3E%3C/svg%3E");
+  background-repeat: repeat-x;
+  background-size: 20px 10px;
+}
+
+/* خط توهج رفيع تحت الهيدر */
+.topbar { box-shadow: 0 1px 0 0 var(--glow-edge), 0 14px 30px -26px var(--glow-a); }
+
+/* كارت المطور */
+.page-footer { display: grid; justify-items: center; gap: 10px; padding: 22px 0 8px; }
+.dev-card {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 16px 10px 12px;
+  border-radius: 16px;
+  text-decoration: none;
+  color: inherit;
+  background: var(--surface, rgba(32, 24, 20, 0.94));
+}
+.dev-photo { width: 44px; height: 44px; border-radius: 12px; object-fit: cover; display: block; }
+.dev-txt { display: grid; gap: 2px; text-align: start; }
+.dev-name { font-weight: 800; font-size: 14px; }
+.dev-role { font-size: 12px; color: var(--text-3, rgba(246, 239, 231, 0.6)); }
+.dev-card:hover { transform: translateY(-1px); }
